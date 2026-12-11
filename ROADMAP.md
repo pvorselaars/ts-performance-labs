@@ -26,15 +26,15 @@ Books, articles and docs per level: [docs/READING-LIST.md](docs/READING-LIST.md)
 | 5     | Library & network stack                   | bundle analysis, network panel                    | 2         | 1          | 🛠️     |
 | 6     | Runtime effects (V8)                      | `--trace-deopt`, `--cpu-prof`, cold-start tiering | 2         | 1          | 🛠️     |
 | 7     | Boss fights                               | everything                                        | 2         | (the whole level) | 🛠️     |
-| 8     | Beyond the IDE (labs)                     | `node --cpu-prof/--heap-prof/--report`, Lighthouse CLI, Chrome traces | 1       | planned | 🛠️     |
-| 9     | Angular: change detection                 | Angular DevTools profiler, change-detection tick count | 3 | planned  | 🛠️     |
-| 10    | Angular: rendering & layout               | DevTools Performance panel, INP                   | 7 (one in headless Chrome, four on forms) | planned    | 🛠️     |
-| 11    | RxJS & state                              | leak snapshots, request counts                    | 3         | planned    | 🛠️     |
-| 12    | Data, HTTP & caching                      | network + counters                                | 3         | planned    | 🛠️     |
-| 13    | Build & delivery                          | esbuild metafile (`--analyze`), bundle-size budgets | 3         | planned   | 🛠️     |
-| 14    | Angular: production capstones             | everything                                        | 2         | (the whole level) | 🛠️ |
+| 8     | Beyond the IDE (labs)                     | `node --cpu-prof/--heap-prof/--report`, Lighthouse CLI, Chrome traces | 1 | 1 | 🛠️     |
+| 9     | Angular: change detection                 | Angular DevTools profiler, change-detection tick count | 3 | 1 | 🛠️     |
+| 10    | Angular: rendering & layout               | DevTools Performance panel, INP                   | 9 (two in headless Chrome, four on forms, one long task) | 1 (forms) | 🛠️     |
+| 11    | RxJS & state                              | leak snapshots, request counts                    | 3 | 1 | 🛠️     |
+| 12    | Data, HTTP & caching                      | network + counters                                | 3 | 1 | 🛠️     |
+| 13    | Build & delivery                          | esbuild metafile (`--analyze`), bundle-size budgets | 4 | 1 | 🛠️     |
+| 14    | Angular: production capstones             | everything                                        | 3 (one in headless Chrome) | (the whole level) | 🛠️ |
 
-Levels 1–14 are partly built: each level's README lists what exists, and the "What each level is planned to cover" section below still lists what is missing (the Lighthouse and Chrome-trace half of Level 8 waits on tooling this repository doesn't have yet; Level 13 now has the esbuild bundler half that Level 5 was missing; final bosses exist for Levels 1–7 and 13; Levels 8–12 have none yet).
+Levels 1–14 are partly built: each level's README lists what exists, and the "What each level is planned to cover" section below still lists what is missing (the Lighthouse and Chrome-trace half of Level 8 waits on tooling this repository doesn't have yet; Level 13 now has the esbuild bundler half that Level 5 was missing; final bosses exist for every level except 14, which is all capstones; Level 10's boss covers its forms exercises only).
 
 *"Profiling skill" names the capability you need, not a specific product, see [docs/PROFILING-GUIDE.md](docs/PROFILING-GUIDE.md) for which tools give you each one.*
 
@@ -50,31 +50,31 @@ These are the ideas behind the sketches, not promises about specific exercises.
 - **7 / 14 Boss fights and capstones.** Disguised combinations of a level's defects, with a post-mortem.
 - **8 Beyond the IDE.** A mystery service or app triaged with command-line tools only.
 - **9 Change detection.** Function calls in templates, Default vs OnPush, impure pipes, `@for` without `track`, zone.js noise vs signals/zoneless.
-- **10 Rendering & layout.** A 10,000-row list (virtual scrolling), layout thrash, forms at scale (validators that re-run for every field, large form trees, cascading cross-field updates, a request per keystroke), `@defer`, image loading, layout shift, and a large HTTP response whose JSON parse becomes a long task on the main thread.
+- **10 Rendering & layout.** A 10,000-row list (virtual scrolling), layout thrash, forms at scale (validators that re-run for every field, large form trees, cascading cross-field updates, a request per keystroke), `@defer`, image loading and layout shift (not built: layout shift needs a measurement the browser runner does not have). Built: layout thrash, the forms defects, `innerHTML +=` and per-cell listeners, and a long task from reading a big file in one go.
 - **11 RxJS & state.** Nested subscribes, `shareReplay` misuse, an `async` pipe that fires N requests, `combineLatest` storms.
 - **12 Data, HTTP & caching.** Interceptor overhead, request de-duplication, cache headers.
-- **13 Build & delivery.** Lazy routes, preloading, size budgets, SSR/hydration cost.
+- **13 Build & delivery.** Lazy routes, preloading, size budgets, duplicate versions of one library. SSR/hydration cost is not built yet (it is the SSR & hydration specialization).
 
 **How to work through it:** in order, 0 -> 14, once they exist. Each level ends with a **final boss fight**: a disguised combination of that level's defects with no per-defect hints (Levels 7 and 14 *are* boss levels). Each level has a **mastery checkpoint**: something to do *without notes* before moving on.
 
 ## Specializations
-Optional side tracks that branch off the core levels, so the core stays at fifteen. Each track has its own prerequisite level(s) and boss fight, and none is needed to finish Levels 0–14. Planned layout: `specializations/<track>/{exercises,solutions}`.
+Optional side tracks that branch off the core levels, so the core stays at fifteen. Each track has its own prerequisite level(s) and boss fight, and none is needed to finish Levels 0–14. Layout: `specializations/<track>/{exercises,solutions}`; the [index](specializations/README.md) lists what is built. Status: 💡 idea, 🛠️ first exercise built.
 
 ### Runtime & systems
 | Track                          | Prerequisite | Topics                                                                 | Status |
 |---------------------------------|--------------|-------------------------------------------------------------------------|--------|
-| Observability                   | L8, L13      | OpenTelemetry overhead, log volume, metric cardinality, sampling        | 💡     |
-| Serialization & wire formats    | L2, L5       | schema codegen (`zod`/`io-ts`), streaming JSON parsers, Protobuf/MessagePack | 💡 |
-| Systems design patterns         | L4, L12      | rate limiting, circuit breaker, bulkhead, idempotency, distributed locks, consistent hashing | 💡 |
-| Messaging & background work     | L4, L5       | streams & backpressure, `worker_threads` queues, batching, consumer lag, poison messages | 💡 |
-| Startup, cold start & bundling  | L6, L13      | V8 snapshots & cold start, tiering, ESM vs CJS                          | 💡 |
-| WebSockets & real-time          | L5, L11      | WebSocket/SSE backpressure, multiplexing, reconnection storms, RxJS fan-out | 💡 |
-| gRPC & HTTP/2-3                 | L5           | streaming (server/client/bidi), multiplexing, HPACK header compression, connection/stream limits, proto codegen overhead | 💡 |
+| Observability                   | L8, L13      | OpenTelemetry overhead, log volume, metric cardinality, sampling        | 🛠️ |
+| Serialization & wire formats    | L2, L5       | schema codegen (`zod`/`io-ts`), streaming JSON parsers, Protobuf/MessagePack | 🛠️ |
+| Systems design patterns         | L4, L12      | rate limiting, circuit breaker, bulkhead, idempotency, distributed locks, consistent hashing | 🛠️ |
+| Messaging & background work     | L4, L5       | streams & backpressure, `worker_threads` queues, batching, consumer lag, poison messages | 🛠️ |
+| Startup, cold start & bundling  | L6, L13      | V8 snapshots & cold start, tiering, ESM vs CJS                          | 🛠️ |
+| WebSockets & real-time          | L5, L11      | WebSocket/SSE backpressure, multiplexing, reconnection storms, RxJS fan-out | 🛠️ |
+| gRPC & HTTP/2-3                 | L5           | streaming (server/client/bidi), multiplexing, HPACK header compression, connection/stream limits, proto codegen overhead | 🛠️ |
 
 ### Angular
 | Track                            | Prerequisite | Topics                                                                 | Status |
 |-----------------------------------|--------------|-------------------------------------------------------------------------|--------|
-| Signals & reactivity migration    | L9, L11      | zone.js vs zoneless, `computed`/`effect` overhead, OnPush pitfalls, signal-based inputs/queries | 💡 |
+| Signals & reactivity migration    | L9, L11      | zone.js vs zoneless, `computed`/`effect` overhead, OnPush pitfalls, signal-based inputs/queries | 🛠️ |
 | SSR & hydration                   | L10, L13     | Angular Universal, hydration mismatches, `TransferState`, incremental/deferred hydration | 💡 |
 | Micro frontends & module federation | L13        | Native Federation, lazy-loaded remotes, duplicate shared deps, cross-remote bundle budgets | 💡 |
 | PWA & offline caching              | L12, L13     | service worker cache strategies, stale-while-revalidate, background sync, update-available storms | 💡 |

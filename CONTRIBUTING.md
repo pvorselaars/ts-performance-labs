@@ -5,6 +5,8 @@
 ### Naming
 `L<level>-<NN>-<slug>` (e.g. `L2-07-route-stats`). A level's final boss is `L<level>-boss-<slug>` instead of a number (Level 7 is all boss fights, so its exercises are named `L07-boss-<slug>`).
 
+Exercises of an optional specialization track live in `specializations/<track>/` with the same layout and are named `S-<TRACK>-<NN>-<slug>` (e.g. `S-OBS-01-metric-labels`); `npm run gate -- S-` runs them all. See [specializations/README.md](specializations/README.md).
+
 ### Required files
 Every exercise is a matched pair of folders:
 

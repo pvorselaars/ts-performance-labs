@@ -18,3 +18,5 @@ jobs:
         run: npm run gate -- L09 --slack 2
       - name: Perf gate (Levels 10 to 14, Angular)
         run: npm run gate -- L10 --slack 2 && npm run gate -- L11 --slack 2 && npm run gate -- L12 --slack 2 && npm run gate -- L13 --slack 2 && npm run gate -- L14 --slack 2
+      - name: Perf gate (specializations)
+        run: npm run gate -- S- --slack 2
