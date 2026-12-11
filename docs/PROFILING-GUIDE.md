@@ -16,7 +16,7 @@ Everything below is written in terms of **modes**, sampling, tracing, timeline, 
 | Symptom | Mode you need | Why | Where to find it |
 |---|---|---|---|
 | High CPU, "it's slow" | **Sampling** | Low overhead; shows where CPU time goes | `node --cpu-prof`, Chrome DevTools Performance / Profiler |
-| "Called too often?" / exact counts | **Tracing** (manual) | Exact counts; distorts timings — use for counts, then confirm with sampling | a counter or `console.count`, `performance.mark` / `performance.measure` |
+| "Called too often?" / exact counts | **Tracing** (manual) | Exact counts; distorts timings, use for counts, then confirm with sampling | a counter or `console.count`, `performance.mark` / `performance.measure` |
 | Which *line* in a hot function | **Line-by-line** | Only after sampling narrowed it down | per-line ticks (`positionTicks`) in a `.cpuprofile`, printed by `npm run lab -- lines`; Chrome DevTools and the Firefox Profiler show time per function only |
 | Low CPU but slow / waiting | **Timeline** | Shows what ran when, blocking, GC pauses, gaps | DevTools Performance panel; `perf_hooks.monitorEventLoopDelay` for event-loop stalls |
 | Lots of GCs, high allocation rate | **Allocations** | Allocation call stacks | `node --heap-prof` (sampling), DevTools Memory → allocation sampling |

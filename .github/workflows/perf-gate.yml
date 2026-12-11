@@ -1,7 +1,7 @@
 name: perf-gate
 on:
   pull_request:
-    paths: ['src/**', 'scripts/**', 'labs/**', 'package.json', 'tsconfig*.json']
+    paths: ['src/**', 'scripts/**', 'labs/**', 'labs-angular/**', 'package.json', 'tsconfig*.json']
 jobs:
   gate:
     runs-on: ubuntu-latest        # shared runner: time budgets can be noisy. The harness skips them (exit 3, retried) when its calibration says so; allocation budgets are deterministic.
@@ -11,4 +11,10 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Perf gate (Level 0)
-        run: npm run gate -- L0
+        run: npm run gate -- L0 --slack 2
+      - name: Install the Angular labs
+        run: npm ci --prefix labs-angular
+      - name: Perf gate (Level 9, Angular; counters are exact, time budgets are generous)
+        run: npm run gate -- L09 --slack 2
+      - name: Perf gate (Levels 10 to 14, Angular)
+        run: npm run gate -- L10 --slack 2 && npm run gate -- L11 --slack 2 && npm run gate -- L12 --slack 2 && npm run gate -- L13 --slack 2 && npm run gate -- L14 --slack 2

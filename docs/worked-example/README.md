@@ -1,6 +1,6 @@
-# Level 0 — a worked example, every template filled in
+# Level 0 - a worked example, every template filled in
 
-Use this once, before Level 1, to see the *shape* of a finished attempt — what "done" actually looks like, before you're the one trying to produce it. It uses the exercise
+Use this once, before Level 1, to see the *shape* of a finished attempt, what "done" actually looks like, before you're the one trying to produce it. It uses the exercise
 [`../../labs/L00-start-here/exercises/L00-01-activity-feed`](../../labs/L00-start-here/exercises/L00-01-activity-feed/README.md). Spoilers below, so **try the exercise first for 15 minutes**, then compare.
 
 | Template | Where it lives | The filled-in example |

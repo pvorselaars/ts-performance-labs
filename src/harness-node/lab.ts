@@ -1,4 +1,5 @@
 import inspector from 'node:inspector/promises';
+import { monitorEventLoopDelay } from 'node:perf_hooks';
 import v8 from 'node:v8';
 import vm from 'node:vm';
 import { basename, join, sep } from 'node:path';
@@ -10,22 +11,51 @@ export interface LabSpec {
   name: string;
   /** What the *fixed* workload returns. A fast wrong answer doesn't count. Keep it below 2^53 (use {@link hash32} for big outputs). */
   expectedChecksum: number;
-  /** Median time budget in "reference ms": measured on the reference machine, scaled to yours by the calibration loop. */
-  maxMedianMs: number;
-  /** Allocation budget in MB. Absolute, never scaled. Counted by V8's sampling heap profiler in a separate, untimed pass. */
-  maxAllocatedMB: number;
+  /**
+   * Every budget lives here, keyed by metric name; omit a key and that budget is not gated. Omit all of them and the
+   * exercise is pure exploration: it runs, prints, and has nothing to pass or fail (the checksum still has to match).
+   *
+   * Built in, measured by the harness on every run:
+   *   `time`      median wall-clock ms per run, in "reference ms": scaled to your machine by the calibration loop,
+   *               unless `scaleTime` is false.
+   *   `alloc`     median MB allocated per run, counted by V8's sampling heap profiler in a separate, untimed pass.
+   *               Absolute, never scaled.
+   *   `retained`  median MB still reachable after a full GC following each run (leak exercises; they must not `reset`).
+   *   `loopStall` the longest event-loop delay seen during a run, in reference ms (scaled like `time`). Only means
+   *               something for an async workload that does real work between awaits.
+   *
+   * Any other key is a counter the workload module reports through an exported `counts()` function (for example
+   * `formatCalls`, `requests`, `openSubscriptions`). Counters are exact and never scaled; the largest value over the
+   * measured runs is compared, so the workload must zero them at the start of a run.
+   */
+  maxMetrics?: Record<string, number>;
+  /**
+   * Set to false when the workload's time is dominated by a fixed wall-clock wait (timers, simulated network latency)
+   * rather than CPU work: a faster CPU does not make those waits shorter, so scaling the budget down for a fast machine
+   * would fail a correct fix. `time` and `loopStall` are then compared as written, in plain ms. Default true.
+   */
+  scaleTime?: boolean;
+  /**
+   * Optional budget for the very first run (cold: before V8 has tiered anything up), in reference ms and scaled like
+   * `time`. It is a single cold measurement, not a median. Use it when the exercise is about start-up behaviour that
+   * warm-up would otherwise hide. The first run's time is printed either way.
+   */
+  maxFirstRunMs?: number;
   warmupRuns?: number;
   measuredRuns?: number;
-  /** Optional: MB still reachable after a full GC (leak exercises). */
-  maxRetainedMB?: number;
-  /** Called before every run, to put shared state back. */
+  /** Called before every run, to put shared state back. It is test scaffolding, never part of the fix. */
   reset?: () => void;
   /** Warm up by time as well as by count so V8 has tiered the hot code up before the measured runs. Default true. */
   timedWarmup?: boolean;
 }
 
-export type Workload = () => number;
-export interface Exercise extends LabSpec { workload: Workload }
+/** A workload may be async (I/O, timers, event-loop exercises). It returns the checksum. */
+export type Workload = () => number | Promise<number>;
+export interface Exercise extends LabSpec {
+  workload: Workload;
+  /** The current value of every counter named in `maxMetrics` (see there). */
+  counts?: () => Record<string, number>;
+}
 
 /**
  * Three modes:
@@ -52,8 +82,8 @@ export async function runFromDir(dir: string, args: string[]): Promise<number> {
   const isSolution = dir.split(sep).includes('solutions');
   const specDir = isSolution ? join(dir, '..', '..', 'exercises', basename(dir)) : dir;
   const { spec } = await import(pathToFileURL(join(specDir, 'spec.ts')).href) as { spec: LabSpec };
-  const { workload } = await import(pathToFileURL(join(dir, 'workload.ts')).href) as { workload: Workload };
-  return run({ ...spec, workload }, args);
+  const { workload, counts } = await import(pathToFileURL(join(dir, 'workload.ts')).href) as { workload: Workload; counts?: () => Record<string, number> };
+  return run({ ...spec, workload, counts }, args);
 }
 
 /** FNV-1a over a string: a 32-bit checksum for outputs too big to sum into a double. */
@@ -82,58 +112,99 @@ const MinWarmupMs = 1000, MaxWarmupRuns = 60;
 
 async function runMeasure(ex: Exercise): Promise<number> {
   const warmupRuns = ex.warmupRuns ?? 2, measuredRuns = ex.measuredRuns ?? 5, timed = ex.timedWarmup ?? true;
+  const budgets = ex.maxMetrics ?? {};
+  const has = (name: string) => budgets[name] !== undefined;
 
   // Warm up by *time* as well as by count: V8 promotes hot functions to optimised code on a background thread, so a
   // couple of quick runs would leave a correct, fast fix still running slow tier-0 code in the measured runs.
   const warmStart = performance.now();
+  let firstMs = 0;
   for (let i = 0; i < MaxWarmupRuns; i++) {
     ex.reset?.();
-    if (!checkResult(ex, ex.workload())) return 2;
+    const t0 = performance.now();
+    const result = await ex.workload();
+    if (i === 0) firstMs = performance.now() - t0;
+    if (!checkResult(ex, result)) return 2;
     if (i + 1 >= warmupRuns && (!timed || performance.now() - warmStart >= MinWarmupMs)) break;
   }
 
-  const cal = calibrate();
-  const timeBudget = ex.maxMedianMs * cal.factor;
-  console.log(cal.factor === 1
+  // Calibrate only if something is scaled by it. A budget gated in plain ms (scaleTime: false) does not need it.
+  const scaled = (ex.scaleTime ?? true) && (has('time') || has('loopStall') || ex.maxFirstRunMs !== undefined);
+  const cal = scaled ? calibrate() : { factor: 1, cv: 0, noisy: false };
+  const factor = (ex.scaleTime ?? true) ? cal.factor * timeSlack() : 1;
+  if (ex.scaleTime === false) console.log('Time budgets: unscaled (a wait-dominated workload, scaleTime: false).');
+  else if (!scaled) console.log('No time budget to scale.');
+  else console.log(factor === 1
     ? 'Time budgets: unscaled.'
-    : `Machine factor ${cal.factor.toFixed(2)}x vs. reference (budget ${ex.maxMedianMs} ms -> ${timeBudget.toFixed(1)} ms on this machine, calibration cv ${(cal.cv * 100).toFixed(1)}%).`);
-  if (cal.noisy) console.log('!! Noisy machine: the calibration loop varied too much to trust a time budget. Close other programs; on Linux and Windows run through `npm run lab` (it pins to isolated cores).');
+    : `Machine factor ${cal.factor.toFixed(2)}x vs. reference${timeSlack() > 1 ? ` (and PERFLAB_TIME_SLACK=${timeSlack()}x)` : ''}${has('time') ? `: median budget ${budgets.time} ms -> ${(budgets.time! * factor).toFixed(1)} ms on this machine` : ''} (calibration cv ${(cal.cv * 100).toFixed(1)}%).`);
+  if (scaled && cal.noisy) console.log('!! Noisy machine: the calibration loop varied too much to trust a time budget. Close other programs; on Linux and Windows run through `npm run lab` (it pins to isolated cores).');
+  console.log(`First run: ${firstMs.toFixed(1)} ms (cold, part of the warm-up, not in the median).`);
   console.log();
 
-  const times: number[] = [], retained: number[] = [];
+  const times: number[] = [], retained: number[] = [], loopDelays: number[] = [];
+  const worstCounts: Record<string, number> = {};
+  const loopMonitor = has('loopStall') ? monitorEventLoopDelay({ resolution: 1 }) : undefined;
   console.log(`${'run'.padStart(4)} ${'ms'.padStart(10)}`);
   for (let i = 1; i <= measuredRuns; i++) {
     ex.reset?.();
     gc();
     const heap0 = process.memoryUsage().heapUsed;
+    loopMonitor?.reset();
+    loopMonitor?.enable();
+    // Let the monitor's timer tick a few times first: it only records the gap *between* ticks, so a stall that starts
+    // before the first tick would go unseen.
+    if (loopMonitor) await new Promise(r => setTimeout(r, 5));
     const t0 = performance.now();
-    const result = ex.workload();
+    const result = await ex.workload();
     const ms = performance.now() - t0;
+    // Give the loop's own timer one turn to fire: after a long synchronous block it is already overdue, and that
+    // lateness is what we are here to record. (Without this, the monitor is switched off before it ever sees it.)
+    if (loopMonitor) await new Promise(r => setTimeout(r, 3));
+    loopMonitor?.disable();
+    if (loopMonitor) loopDelays.push(loopMonitor.max / 1e6);
     if (!checkResult(ex, result)) return 2;
+    for (const [k, v] of Object.entries(ex.counts?.() ?? {})) worstCounts[k] = Math.max(worstCounts[k] ?? 0, v);
     times.push(ms);
     console.log(`${String(i).padStart(4)} ${ms.toFixed(1).padStart(10)}`);
-    if (ex.maxRetainedMB !== undefined) { gc(); retained.push(Math.max(0, process.memoryUsage().heapUsed - heap0) / MB); }
+    if (has('retained')) { gc(); retained.push(Math.max(0, process.memoryUsage().heapUsed - heap0) / MB); }
   }
 
-  const allocMb = await measureAllocatedMB(ex);
+  const allocMb = has('alloc') ? await measureAllocatedMB(ex) : undefined;
 
-  const medMs = median(times);
-  const timeOk = medMs <= timeBudget, allocOk = allocMb <= ex.maxAllocatedMB;
-  const skipTime = cal.noisy && process.env.PERFLAB_FORCE_TIME !== '1';
+  const skipTime = scaled && cal.noisy && process.env.PERFLAB_FORCE_TIME !== '1';
+  let ok = true;
   console.log();
   row('metric', 'value', 'budget', 'unit', 'result');
-  if (skipTime) row('median time', medMs.toFixed(2), timeBudget.toFixed(2), 'ms', 'SKIP', `noisy machine`);
-  else print('median time', medMs, timeBudget, 'ms', timeOk, 2);
-  print('median alloc', allocMb, ex.maxAllocatedMB, 'MB', allocOk);
-  let retOk = true;
-  if (ex.maxRetainedMB !== undefined) {
-    const r = median(retained); retOk = r <= ex.maxRetainedMB;
-    print('median kept', r, ex.maxRetainedMB, 'MB', retOk, 2, 'still reachable after a full GC');
+  if (ex.maxFirstRunMs !== undefined) {
+    const budget = ex.maxFirstRunMs * factor, pass = firstMs <= budget;
+    if (skipTime) row('first run', firstMs.toFixed(2), budget.toFixed(2), 'ms', 'SKIP', 'noisy machine');
+    else { ok &&= pass; print('first run', firstMs, budget, 'ms', pass, 2, 'cold: before any warm-up'); }
+  }
+  const medMs = median(times);
+  if (has('time')) {
+    const budget = budgets.time! * factor, pass = medMs <= budget;
+    if (skipTime) row('median time', medMs.toFixed(2), budget.toFixed(2), 'ms', 'SKIP', 'noisy machine');
+    else { ok &&= pass; print('median time', medMs, budget, 'ms', pass, 2); }
+  } else row('median time', medMs.toFixed(2), '-', 'ms', 'n/a', 'not gated');
+  if (allocMb !== undefined) { const pass = allocMb <= budgets.alloc!; ok &&= pass; print('median alloc', allocMb, budgets.alloc!, 'MB', pass); }
+  if (has('loopStall')) {
+    const budget = budgets.loopStall! * factor, worst = median(loopDelays), pass = worst <= budget;
+    if (skipTime) row('loop stall', worst.toFixed(2), budget.toFixed(2), 'ms', 'SKIP', 'noisy machine');
+    else { ok &&= pass; print('loop stall', worst, budget, 'ms', pass, 2, 'longest event-loop delay'); }
+  }
+  if (has('retained')) { const r = median(retained), pass = r <= budgets.retained!; ok &&= pass; print('median kept', r, budgets.retained!, 'MB', pass, 2, 'still reachable after a full GC'); }
+  const builtIn = new Set(['time', 'alloc', 'retained', 'loopStall']);
+  for (const [name, budget] of Object.entries(budgets)) {
+    if (builtIn.has(name)) continue;
+    const value = worstCounts[name];
+    if (value === undefined) { console.log(`!! The workload module's counts() did not report "${name}".`); return 2; }
+    const pass = value <= budget; ok &&= pass;
+    print(name, value, budget, 'n', pass, 0, 'exact count, not scaled');
   }
 
-  if (!allocOk || !retOk || (!skipTime && !timeOk)) { console.log('\nRESULT: over budget - keep profiling.'); return 1; }
+  if (!ok) { console.log('\nRESULT: over budget - keep profiling.'); return 1; }
   if (skipTime) { console.log('\nRESULT: INCONCLUSIVE - everything else passed, but the time budget could not be checked on this noisy machine.'); return 3; }
-  console.log('\nRESULT: PASS');
+  console.log(Object.keys(budgets).length === 0 ? '\nRESULT: PASS (nothing gated: an exploration exercise)' : '\nRESULT: PASS');
   return 0;
 }
 
@@ -167,7 +238,7 @@ async function measureAllocatedMB(ex: Exercise): Promise<number> {
       samplingInterval: 512, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true,
     });
     const t0 = performance.now();
-    ex.workload();
+    await ex.workload();
     const ms = performance.now() - t0;
     const { profile } = await session.post('HeapProfiler.stopSampling');
     const buffers = Math.max(0, process.memoryUsage().arrayBuffers - buffers0);
@@ -188,14 +259,14 @@ function selfSizeTotal(n: HeapNode): number {
 // ---- cold / profile --------------------------------------------------------------------------------------------
 
 /** --cold [--runs N]: no warm-up, no budgets. Prints every run so you can watch tier-up (run 1 is usually the slowest). */
-function runCold(ex: Exercise, runs: number): number {
+async function runCold(ex: Exercise, runs: number): Promise<number> {
   const v8Flags = process.execArgv.filter(a => a.startsWith('--')).join(' ');
   console.log(`Cold mode: ${runs} runs, no warm-up, no budgets.  (node flags: ${v8Flags || 'none'})`);
   console.log(`${'run'.padStart(4)} ${'ms'.padStart(10)}`);
   for (let i = 1; i <= runs; i++) {
     ex.reset?.();
     const t0 = performance.now();
-    const result = ex.workload();
+    const result = await ex.workload();
     const ms = performance.now() - t0;
     if (!checkResult(ex, result)) return 2;
     console.log(`${String(i).padStart(4)} ${ms.toFixed(1).padStart(10)}`);
@@ -203,14 +274,14 @@ function runCold(ex: Exercise, runs: number): number {
   return 0;
 }
 
-function runProfile(ex: Exercise, seconds: number): number {
+async function runProfile(ex: Exercise, seconds: number): Promise<number> {
   console.log(`Profile mode: looping for ~${seconds}s. Attach/start your profiler now if you haven't.`);
-  if (!checkResult(ex, ex.workload())) return 2;   // one warm-up so JIT noise is out of the way
+  if (!checkResult(ex, await ex.workload())) return 2;   // one warm-up so JIT noise is out of the way
   const end = performance.now() + seconds * 1000;
   let runs = 0;
   while (performance.now() < end) {
     ex.reset?.();
-    if (!checkResult(ex, ex.workload())) return 2;
+    if (!checkResult(ex, await ex.workload())) return 2;
     runs++;
   }
   console.log(`Done: ${runs} iterations.`);
@@ -249,6 +320,16 @@ export function printCalibration(): number {
   console.log(`Machine factor ${cal.factor.toFixed(2)}x: 1 reference ms = ${cal.factor.toFixed(2)} ms here, so divide a median measured here by ${cal.factor.toFixed(2)} to get reference ms.`);
   if (cal.noisy) { console.log('!! Noisy machine: the calibration loop varied too much to trust this factor. Close other programs and try again.'); return 3; }
   return 0;
+}
+
+/**
+ * PERFLAB_TIME_SLACK=<x >= 1> multiplies every time-scaled budget (`time`, `loopStall`, `maxFirstRunMs`) on top of the
+ * machine factor. The gate sets it for *solutions* only (so a fix is not failed by a noisy machine) while exercises are
+ * still held to the strict budgets. Counters and allocation are never scaled.
+ */
+function timeSlack(): number {
+  const x = Number(process.env.PERFLAB_TIME_SLACK);
+  return Number.isFinite(x) && x > 1 ? x : 1;
 }
 
 function calibrate(): { factor: number; cv: number; noisy: boolean } {

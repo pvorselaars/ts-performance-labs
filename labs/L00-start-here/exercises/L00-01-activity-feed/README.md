@@ -17,7 +17,7 @@ Same feed (checksum), and:
 | Median time | 50 ref-ms |
 | Median allocated | 8 MB |
 
-## Rules
+## Note
 - Edit `workload.ts`. Don't edit `spec.ts` (budgets and checksum live there).
 - Run it with 
 ```

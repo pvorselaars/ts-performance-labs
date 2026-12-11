@@ -2,7 +2,7 @@
 
 Copy of the template from `templates/LAB-LOG.md`, completed for L0-01. Compare with your own after you've tried the exercise.
 
-## L0-01 activity-feed — 2026-09-21
+## L0-01 activity-feed, 2026-09-21
 
 #### Prediction
 Something quadratic, given "one simple operation per item". Each time I double the item count I expect about 4× the time. Going from 60k to 240k items: 16×.

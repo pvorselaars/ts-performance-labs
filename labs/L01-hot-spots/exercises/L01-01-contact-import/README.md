@@ -1,6 +1,6 @@
 # L01-01 - Contact import
 
-*Seen It Before*
+*Import Night*
 
 ## Symptom
 Importing 20,000 contact rows (about 12,000 distinct people, with repeats and inconsistent email casing) takes
@@ -15,7 +15,7 @@ Keep the exact same results (first occurrence wins, emails compared case-insensi
 | Median time | 6 ref-ms |
 | Median allocated | 7 MB |
 
-## Rules
+## Note
 - Edit `workload.ts`. Don't edit `spec.ts` (budgets and checksum live there).
 - Run it with
 ```

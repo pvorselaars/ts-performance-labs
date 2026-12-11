@@ -4,7 +4,7 @@ Write this after every boss fight and capstone, *before* reading any solution. A
 Keep it under one page. The value is in "why did it take that long to find?".
 
 ```
-## <incident name> — <date>
+## <incident name>, <date>
 
 #### Summary
 One or two sentences: what users saw, for how long, how bad.

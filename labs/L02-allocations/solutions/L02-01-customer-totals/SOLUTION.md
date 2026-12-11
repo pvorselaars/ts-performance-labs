@@ -15,7 +15,7 @@ Each step also looks harmless: one reducer call, one spread. It only adds up bec
 
 ## Fix
 Update one `Map` in place and convert it to the object shape once, at the end.
-Cost is one lookup and one write per order, plus one pass at the end: O(orders). Median time drops from about 308 ms to about 0.6 ms, and allocation from about 580 MB to under 1 MB. The checksum is identical, since both versions list customers in first-seen order.
+Cost is one lookup and one write per order, plus one pass at the end: O(orders). Median time drops from about 308 ms to about 0.6 ms, and allocation from about 580 MB to about 1 MB. The checksum is identical, since both versions list customers in first-seen order.
 
 ## Take-aways
 1. **Time and allocation are two views of the same problem.** The allocation number is also a deterministic regression gate: it doesn't wobble the way wall-clock time does.

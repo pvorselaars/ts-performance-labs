@@ -18,21 +18,23 @@ Books, articles and docs per level: [docs/READING-LIST.md](docs/READING-LIST.md)
 
 | Level | Theme                                     | Profiling skill                                   | Exercises | Final boss | Status |
 |-------|-------------------------------------------|---------------------------------------------------|-----------|------------|--------|
-| 0     | Start here: worked example + foundations reading | sampling                                   | 1         | —          | ✅     |
-| 1     | Obvious hot spots                         | sampling, line-level ticks                        | planned   | planned    | 📐     |
-| 2     | Allocations & GC pressure                 | allocation sampling, `--trace-gc`                 | planned   | planned    | 📐     |
-| 3     | Leaks & retention                         | heap snapshots, retainers                         | planned   | planned    | 📐     |
-| 4     | Event loop & async                        | event-loop delay, timeline                        | planned   | planned    | 📐     |
-| 5     | Library & network stack                   | bundle analysis, network panel                    | planned   | planned    | 📐     |
-| 6     | Runtime effects (V8)                      | `--trace-deopt`, `--cpu-prof`, cold-start tiering | planned   | planned    | 📐     |
-| 7     | Boss fights                               | everything                                        | planned   | (the whole level) | 💡 |
-| 8     | Beyond the IDE (labs)                     | `node --cpu-prof/--heap-prof/--report`, Lighthouse CLI, Chrome traces | planned | planned | 💡 |
-| 9     | Angular: change detection                 | Angular DevTools profiler, change-detection tick count | planned | planned  | 📐     |
-| 10    | Angular: rendering & layout               | DevTools Performance panel, INP                   | planned   | planned    | 📐     |
-| 11    | RxJS & state                              | leak snapshots, request counts                    | planned   | planned    | 💡     |
-| 12    | Data, HTTP & caching                      | network + counters                                | planned   | planned    | 💡     |
-| 13    | Build & delivery                          | `--stats-json`, Lighthouse                        | planned   | planned   | 💡     |
-| 14    | Angular: production capstones             | everything                                        | planned   | (the whole level) | 💡 |
+| 0     | Start here: worked example + foundations reading | sampling                                   | 1         |,          | ✅     |
+| 1     | Obvious hot spots                         | sampling, line-level ticks                        | 4         | 1          | 🛠️     |
+| 2     | Allocations & GC pressure                 | allocation sampling, `--trace-gc`                 | 4         | 1          | 🛠️     |
+| 3     | Leaks & retention                         | heap snapshots, retainers                         | 2         | 1          | 🛠️     |
+| 4     | Event loop & async                        | event-loop delay, timeline                        | 2         | 1          | 🛠️     |
+| 5     | Library & network stack                   | bundle analysis, network panel                    | 2         | 1          | 🛠️     |
+| 6     | Runtime effects (V8)                      | `--trace-deopt`, `--cpu-prof`, cold-start tiering | 2         | 1          | 🛠️     |
+| 7     | Boss fights                               | everything                                        | 2         | (the whole level) | 🛠️     |
+| 8     | Beyond the IDE (labs)                     | `node --cpu-prof/--heap-prof/--report`, Lighthouse CLI, Chrome traces | 1       | planned | 🛠️     |
+| 9     | Angular: change detection                 | Angular DevTools profiler, change-detection tick count | 3 | planned  | 🛠️     |
+| 10    | Angular: rendering & layout               | DevTools Performance panel, INP                   | 7 (one in headless Chrome, four on forms) | planned    | 🛠️     |
+| 11    | RxJS & state                              | leak snapshots, request counts                    | 3         | planned    | 🛠️     |
+| 12    | Data, HTTP & caching                      | network + counters                                | 3         | planned    | 🛠️     |
+| 13    | Build & delivery                          | esbuild metafile (`--analyze`), bundle-size budgets | 3         | planned   | 🛠️     |
+| 14    | Angular: production capstones             | everything                                        | 2         | (the whole level) | 🛠️ |
+
+Levels 1–14 are partly built: each level's README lists what exists, and the "What each level is planned to cover" section below still lists what is missing (the Lighthouse and Chrome-trace half of Level 8 waits on tooling this repository doesn't have yet; Level 13 now has the esbuild bundler half that Level 5 was missing; final bosses exist for Levels 1–7 and 13; Levels 8–12 have none yet).
 
 *"Profiling skill" names the capability you need, not a specific product, see [docs/PROFILING-GUIDE.md](docs/PROFILING-GUIDE.md) for which tools give you each one.*
 
@@ -48,7 +50,7 @@ These are the ideas behind the sketches, not promises about specific exercises.
 - **7 / 14 Boss fights and capstones.** Disguised combinations of a level's defects, with a post-mortem.
 - **8 Beyond the IDE.** A mystery service or app triaged with command-line tools only.
 - **9 Change detection.** Function calls in templates, Default vs OnPush, impure pipes, `@for` without `track`, zone.js noise vs signals/zoneless.
-- **10 Rendering & layout.** A 10,000-row list (virtual scrolling), layout thrash, `@defer`, image loading, layout shift, and a large HTTP response whose JSON parse becomes a long task on the main thread.
+- **10 Rendering & layout.** A 10,000-row list (virtual scrolling), layout thrash, forms at scale (validators that re-run for every field, large form trees, cascading cross-field updates, a request per keystroke), `@defer`, image loading, layout shift, and a large HTTP response whose JSON parse becomes a long task on the main thread.
 - **11 RxJS & state.** Nested subscribes, `shareReplay` misuse, an `async` pipe that fires N requests, `combineLatest` storms.
 - **12 Data, HTTP & caching.** Interceptor overhead, request de-duplication, cache headers.
 - **13 Build & delivery.** Lazy routes, preloading, size budgets, SSR/hydration cost.
@@ -74,6 +76,5 @@ Optional side tracks that branch off the core levels, so the core stays at fifte
 |-----------------------------------|--------------|-------------------------------------------------------------------------|--------|
 | Signals & reactivity migration    | L9, L11      | zone.js vs zoneless, `computed`/`effect` overhead, OnPush pitfalls, signal-based inputs/queries | 💡 |
 | SSR & hydration                   | L10, L13     | Angular Universal, hydration mismatches, `TransferState`, incremental/deferred hydration | 💡 |
-| Forms at scale                    | L9           | validators storming change detection, large dynamic form trees, `updateOn` strategies, cross-field validation cost | 💡 |
 | Micro frontends & module federation | L13        | Native Federation, lazy-loaded remotes, duplicate shared deps, cross-remote bundle budgets | 💡 |
 | PWA & offline caching              | L12, L13     | service worker cache strategies, stale-while-revalidate, background sync, update-available storms | 💡 |

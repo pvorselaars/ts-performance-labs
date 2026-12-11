@@ -19,7 +19,9 @@ Options:
   --heap-prof    write a .heapprofile into .profiles/ (sampling allocation profile)
   --no-pin       don't pin to isolated cores (Linux and Windows; same as PERFLAB_PIN=0)
   --top N        how many lines the 'lines' command prints (default 10)
-  --seconds N, --runs N   passed through to the harness`;
+  --seconds N, --runs N   passed through to the harness
+  --analyze      build exercises (Lab 13): print what the initial download is made of
+  --page         browser exercises (L10-03): also write the page to .lab/browser/ and print its file:// URL`;
 
 const [cmd, ...rest] = process.argv.slice(2);
 const flags = new Set(rest.filter(a => a.startsWith('--')));
@@ -35,6 +37,7 @@ function passThrough(): string[] {
   const out: string[] = [];
   for (let i = 0; i < rest.length; i++) {
     if (rest[i] === '--seconds' || rest[i] === '--runs') out.push(rest[i]!, rest[++i] ?? '');
+    else if (rest[i] === '--analyze' || rest[i] === '--page') out.push(rest[i]!);
   }
   return out;
 }

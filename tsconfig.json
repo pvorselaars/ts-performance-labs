@@ -1,4 +1,16 @@
 {
   "extends": "./tsconfig.base.json",
-  "include": ["src/**/*.ts", "scripts/**/*.ts", "labs/*/exercises/**/*.ts"]
+  "include": [
+    "src/**/*.ts",
+    "scripts/**/*.ts",
+    "labs/*/exercises/**/*.ts"
+  ],
+  "exclude": [
+    "labs/L09-*",
+    "labs/L10-*",
+    "labs/L11-*",
+    "labs/L12-*",
+    "labs/L13-*",
+    "labs/L14-*"
+  ]
 }

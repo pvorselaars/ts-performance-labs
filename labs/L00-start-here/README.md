@@ -15,6 +15,6 @@ Run one: `npm run lab -- run L00-01` (expect `FAIL`), work it as described in th
 - [Profiling guide](../../docs/PROFILING-GUIDE.md): sampling, tracing, timeline, allocations and snapshots, and which tool gives you each.
 
 ## Exercises
-| Exercise | Topic | Spoiler |
+| Exercise | Scenario | Spoiler |
 |---|---|---|
 | [L00-01-activity-feed](exercises/L00-01-activity-feed/README.md) | Activity feed (the worked example) | [solution](solutions/L00-01-activity-feed/SOLUTION.md) |

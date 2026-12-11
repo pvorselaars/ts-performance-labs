@@ -64,13 +64,12 @@ markdown_extensions:
 # is excluded below. If you add a new top-level folder that shouldn't be
 # published (another source dir, another tool config), add it here too.
 # MkDocs excludes a root-level /templates/ folder by default (it's the
-# conventional Jinja2 theme-override directory) — un-exclude ours, which is
+# conventional Jinja2 theme-override directory) - un-exclude ours, which is
 # just our LAB-LOG.md/POSTMORTEM.md fill-in templates, not a theme override.
 exclude_docs: |
   !/templates/
   .git/**
   .github/**
-  .claude/**
   .mkdocs/**
   .vs/**
   .idea/**
