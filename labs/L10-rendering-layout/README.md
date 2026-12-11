@@ -24,6 +24,7 @@ Same setup as the other Angular labs: `cd labs-angular && npm ci` once; see [Lab
 | [L10-06-booking-rules](exercises/L10-06-booking-rules/README.md) | Booking rules | [solution](solutions/L10-06-booking-rules/SOLUTION.md) |
 | [L10-07-address-lookup](exercises/L10-07-address-lookup/README.md) | Address lookup | [solution](solutions/L10-07-address-lookup/SOLUTION.md) |
 | [L10-08-ledger-table](exercises/L10-08-ledger-table/README.md) | Ledger table | [solution](solutions/L10-08-ledger-table/SOLUTION.md) |
+| [L10-09-import-preview](exercises/L10-09-import-preview/README.md) | Import preview | [solution](solutions/L10-09-import-preview/SOLUTION.md) |
 
 ## Final boss fight
 A disguised combination of this lab's forms defects: no per-defect hints. Do it last.
