@@ -23,6 +23,7 @@ This uses `esbuild`, not Angular's own build: no AOT compilation and no SSR.
 | [L13-01-order-report](exercises/L13-01-order-report/README.md) | Order report | [solution](solutions/L13-01-order-report/SOLUTION.md) |
 | [L13-02-admin-routes](exercises/L13-02-admin-routes/README.md) | Admin routes | [solution](solutions/L13-02-admin-routes/SOLUTION.md) |
 | [L13-03-widget-barrel](exercises/L13-03-widget-barrel/README.md) | Widget barrel | [solution](solutions/L13-03-widget-barrel/SOLUTION.md) |
+| [L13-04-two-versions](exercises/L13-04-two-versions/README.md) | Two versions | [solution](solutions/L13-04-two-versions/SOLUTION.md) |
 
 ## Final boss fight
 A disguised combination of this lab's defects: no per-defect hints. Do it last.
