@@ -1,0 +1,9 @@
+{
+  "name": "s-ws-01-slow-consumers",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "measure": "node ../../../../src/lab-cli/cli.ts run",
+    "profile": "node ../../../../src/lab-cli/cli.ts profile"
+  }
+}
