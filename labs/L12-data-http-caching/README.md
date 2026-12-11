@@ -24,3 +24,10 @@ A browser has its own HTTP cache; some exercises are about the places where ther
 | [L12-01-audit-interceptor](exercises/L12-01-audit-interceptor/README.md) | Audit interceptor | [solution](solutions/L12-01-audit-interceptor/SOLUTION.md) |
 | [L12-02-widget-requests](exercises/L12-02-widget-requests/README.md) | Widget requests | [solution](solutions/L12-02-widget-requests/SOLUTION.md) |
 | [L12-03-catalog-revalidation](exercises/L12-03-catalog-revalidation/README.md) | Catalog revalidation | [solution](solutions/L12-03-catalog-revalidation/SOLUTION.md) |
+
+## Final boss fight
+A disguised combination of this lab's defects: no per-defect hints. Do it last.
+
+| Exercise | Scenario | Spoiler |
+|---|---|---|
+| [L12-boss-storefront](exercises/L12-boss-storefront/README.md) | Storefront | [solution](solutions/L12-boss-storefront/SOLUTION.md) |
