@@ -1,0 +1,9 @@
+{
+  "name": "l11-03-price-board",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "measure": "node ../../../../src/lab-cli/cli.ts run",
+    "profile": "node ../../../../src/lab-cli/cli.ts profile"
+  }
+}
