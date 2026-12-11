@@ -1,0 +1,9 @@
+{
+  "name": "l13-boss-launch-page",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "measure": "node ../../../../src/lab-cli/cli.ts run",
+    "profile": "node ../../../../src/lab-cli/cli.ts profile"
+  }
+}

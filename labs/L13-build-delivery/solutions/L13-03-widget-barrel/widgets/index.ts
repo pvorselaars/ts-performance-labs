@@ -1,0 +1,22 @@
+// One place to import every widget from.
+export * from './button.ts';
+export * from './badge.ts';
+export * from './card.ts';
+export * from './modal.ts';
+export * from './tooltip.ts';
+export * from './tabs.ts';
+export * from './accordion.ts';
+export * from './carousel.ts';
+export * from './datepicker.ts';
+export * from './dropdown.ts';
+export * from './pagination.ts';
+export * from './progress.ts';
+export * from './slider.ts';
+export * from './spinner.ts';
+export * from './stepper.ts';
+export * from './table.ts';
+export * from './toast.ts';
+export * from './tree.ts';
+export * from './upload.ts';
+export * from './avatar.ts';
+export { registry } from './registry.ts';
