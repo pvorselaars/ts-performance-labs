@@ -14,3 +14,10 @@ Run one: `npm run lab -- run L08-01` (expect `FAIL`), work it as described in th
 | Exercise | Scenario | Spoiler |
 |---|---|---|
 | [L08-01-mystery-service](exercises/L08-01-mystery-service/README.md) | Mystery service | [solution](solutions/L08-01-mystery-service/SOLUTION.md) |
+
+## Final boss fight
+A new service with three different symptoms and no per-defect hints. Do it last.
+
+| Exercise | Scenario | Spoiler |
+|---|---|---|
+| [L08-boss-night-shift](exercises/L08-boss-night-shift/README.md) | Night shift | [solution](solutions/L08-boss-night-shift/SOLUTION.md) |
