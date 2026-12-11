@@ -1,0 +1,45 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": [
+      "ES2023",
+      "DOM"
+    ],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": [
+      "node"
+    ],
+    "typeRoots": [
+      "./node_modules/@types"
+    ],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "*": [
+        "./node_modules/@types/*",
+        "./node_modules/*"
+      ],
+      "@angular/common/http": [
+        "./node_modules/@angular/common/types/http.d.ts"
+      ],
+      "@angular/core/rxjs-interop": [
+        "./node_modules/@angular/core/types/rxjs-interop.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "../labs/L09-*/**/*.ts",
+    "../labs/L10-*/**/*.ts",
+    "../labs/L11-*/**/*.ts",
+    "../labs/L12-*/**/*.ts",
+    "../labs/L13-*/**/*.ts",
+    "../labs/L14-*/**/*.ts"
+  ]
+}
