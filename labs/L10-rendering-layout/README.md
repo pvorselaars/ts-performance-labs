@@ -23,3 +23,10 @@ Same setup as the other Angular labs: `cd labs-angular && npm ci` once; see [Lab
 | [L10-05-survey-tree](exercises/L10-05-survey-tree/README.md) | Survey tree | [solution](solutions/L10-05-survey-tree/SOLUTION.md) |
 | [L10-06-booking-rules](exercises/L10-06-booking-rules/README.md) | Booking rules | [solution](solutions/L10-06-booking-rules/SOLUTION.md) |
 | [L10-07-address-lookup](exercises/L10-07-address-lookup/README.md) | Address lookup | [solution](solutions/L10-07-address-lookup/SOLUTION.md) |
+
+## Final boss fight
+A disguised combination of this lab's forms defects: no per-defect hints. Do it last.
+
+| Exercise | Scenario | Spoiler |
+|---|---|---|
+| [L10-boss-onboarding](exercises/L10-boss-onboarding/README.md) | Onboarding | [solution](solutions/L10-boss-onboarding/SOLUTION.md) |
