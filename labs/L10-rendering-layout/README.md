@@ -11,7 +11,7 @@ Run one: `npm run lab -- run L10-01` (expect `FAIL`), work it as described in th
 **Further reading:** [Lab 10 reading list](../../docs/READING-LIST.md#level-10-angular-rendering-forms)
 
 ## How these exercises run
-Same setup as the other Angular labs: `cd labs-angular && npm ci` once; see [Lab 9](../L09-change-detection/README.md#how-the-angular-labs-run). Most exercises render the page under Node with a server-side DOM, so the counters are exact and there is no layout, paint or scrolling. L10-03 runs in a real browser: it needs Chrome or Chromium (found on the `PATH`, or set `CHROME_BIN`) and measures time inside the page, so layout is included. Browser times are plain ms and noisier than counters. Add `--page` to write the page to `.lab/browser/` and open it in Chrome yourself.
+Same setup as the other Angular labs: `cd labs-angular && npm ci` once; see [Lab 9](../L09-change-detection/README.md#how-the-angular-labs-run). Most exercises render the page under Node with a server-side DOM, so the counters are exact and there is no layout, paint or scrolling. L10-03 and L10-08 run in a real browser: it needs Chrome or Chromium (found on the `PATH`, or set `CHROME_BIN`) and measures time inside the page, so layout is included. Browser times are plain ms and noisier than counters. Add `--page` to write the page to `.lab/browser/` and open it in Chrome yourself.
 
 ## Exercises
 | Exercise | Scenario | Spoiler |
@@ -23,6 +23,7 @@ Same setup as the other Angular labs: `cd labs-angular && npm ci` once; see [Lab
 | [L10-05-survey-tree](exercises/L10-05-survey-tree/README.md) | Survey tree | [solution](solutions/L10-05-survey-tree/SOLUTION.md) |
 | [L10-06-booking-rules](exercises/L10-06-booking-rules/README.md) | Booking rules | [solution](solutions/L10-06-booking-rules/SOLUTION.md) |
 | [L10-07-address-lookup](exercises/L10-07-address-lookup/README.md) | Address lookup | [solution](solutions/L10-07-address-lookup/SOLUTION.md) |
+| [L10-08-ledger-table](exercises/L10-08-ledger-table/README.md) | Ledger table | [solution](solutions/L10-08-ledger-table/SOLUTION.md) |
 
 ## Final boss fight
 A disguised combination of this lab's forms defects: no per-defect hints. Do it last.
