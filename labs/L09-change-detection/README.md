@@ -23,3 +23,10 @@ Since Angular 22, `OnPush` is the default change-detection strategy and the old 
 | [L09-01-catalog-table](exercises/L09-01-catalog-table/README.md) | Catalog table | [solution](solutions/L09-01-catalog-table/SOLUTION.md) |
 | [L09-02-live-dashboard](exercises/L09-02-live-dashboard/README.md) | Live dashboard | [solution](solutions/L09-02-live-dashboard/SOLUTION.md) |
 | [L09-03-message-feed](exercises/L09-03-message-feed/README.md) | Message feed | [solution](solutions/L09-03-message-feed/SOLUTION.md) |
+
+## Final boss fight
+A disguised combination of this lab's defects: no per-defect hints. Do it last.
+
+| Exercise | Scenario | Spoiler |
+|---|---|---|
+| [L09-boss-ops-board](exercises/L09-boss-ops-board/README.md) | Ops board | [solution](solutions/L09-boss-ops-board/SOLUTION.md) |
