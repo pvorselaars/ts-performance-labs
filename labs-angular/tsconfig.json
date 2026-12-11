@@ -40,6 +40,7 @@
     "../labs/L11-*/**/*.ts",
     "../labs/L12-*/**/*.ts",
     "../labs/L13-*/**/*.ts",
-    "../labs/L14-*/**/*.ts"
+    "../labs/L14-*/**/*.ts",
+    "../specializations/angular-*/**/*.ts"
   ]
 }
