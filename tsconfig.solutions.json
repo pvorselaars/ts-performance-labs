@@ -2,7 +2,8 @@
   "extends": "./tsconfig.base.json",
   "include": [
     "src/**/*.ts",
-    "labs/*/solutions/**/*.ts"
+    "labs/*/solutions/**/*.ts",
+    "specializations/*/solutions/**/*.ts"
   ],
   "exclude": [
     "labs/L09-*",
@@ -10,6 +11,7 @@
     "labs/L11-*",
     "labs/L12-*",
     "labs/L13-*",
-    "labs/L14-*"
+    "labs/L14-*",
+    "specializations/angular-*"
   ]
 }

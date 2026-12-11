@@ -11,14 +11,18 @@ export interface Project { id: string; level: string; kind: 'exercise' | 'soluti
 /** Every exercise/solution directory that has a main.ts, sorted by level then id. */
 export function findProjects(): Project[] {
   const out: Project[] = [];
-  const labsDir = join(repoRoot, 'labs');
-  for (const level of readdirSync(labsDir).sort()) {
-    for (const [folder, kind] of [['exercises', 'exercise'], ['solutions', 'solution']] as const) {
-      const base = join(labsDir, level, folder);
-      if (!existsSync(base)) continue;
-      for (const id of readdirSync(base).sort()) {
-        const dir = join(base, id);
-        if (existsSync(join(dir, 'main.ts'))) out.push({ id, level, kind, dir });
+  // The core levels live in labs/<level>; the optional specialization tracks in specializations/<track>.
+  for (const root of ['labs', 'specializations']) {
+    const labsDir = join(repoRoot, root);
+    if (!existsSync(labsDir)) continue;
+    for (const level of readdirSync(labsDir).sort()) {
+      for (const [folder, kind] of [['exercises', 'exercise'], ['solutions', 'solution']] as const) {
+        const base = join(labsDir, level, folder);
+        if (!existsSync(base)) continue;
+        for (const id of readdirSync(base).sort()) {
+          const dir = join(base, id);
+          if (existsSync(join(dir, 'main.ts'))) out.push({ id, level, kind, dir });
+        }
       }
     }
   }

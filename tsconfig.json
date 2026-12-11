@@ -3,7 +3,8 @@
   "include": [
     "src/**/*.ts",
     "scripts/**/*.ts",
-    "labs/*/exercises/**/*.ts"
+    "labs/*/exercises/**/*.ts",
+    "specializations/*/exercises/**/*.ts"
   ],
   "exclude": [
     "labs/L09-*",
@@ -11,6 +12,7 @@
     "labs/L11-*",
     "labs/L12-*",
     "labs/L13-*",
-    "labs/L14-*"
+    "labs/L14-*",
+    "specializations/angular-*"
   ]
 }
