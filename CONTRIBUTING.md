@@ -12,12 +12,12 @@ Every exercise is a matched pair of folders:
 
 ```
 labs/<level>/exercises/<id>/
-    README.md        symptom + budgets table, NOT the diagnosis. See L0-01 for the shape.
+    README.md        symptom + budgets table, NOT the diagnosis. See L00-01 for the shape.
     HINTS.md         progressive hints, one <details> block per hint, cheapest tool first.
     workload.ts      the deliberately slow/broken implementation. Exports `workload()` (returns the checksum; may be `async`, see Level 4). Extra files such as a `service.ts` are fine (see L08-01), and the solution folder carries its own copy.
     spec.ts          exports `spec: LabSpec`, the single source of truth for budgets and checksum.
-    main.ts          two lines, identical in every exercise and solution (copy it from L0-01).
-    package.json     name, "type": "module", and measure/profile scripts (copy from L0-01; only "name" changes, the scripts find the exercise from the folder they run in).
+    main.ts          two lines, identical in every exercise and solution (copy it from L00-01).
+    package.json     name, "type": "module", and measure/profile scripts (copy from L00-01; only "name" changes, the scripts find the exercise from the folder they run in).
 
 labs/<level>/solutions/<id>/
     SOLUTION.md      what the profile shows, root cause, the fix, "go further" question, further reading.
@@ -44,7 +44,7 @@ The slow (exercise) version must **fail** at least one budget; the fixed (soluti
 Then add a row for it to that level's `labs/<level>/README.md` exercise table, and run `npm run run-configs` to add its WebStorm run configurations to `.run/`.
 
 ### Style
-The existing exercises share a voice: the symptom is described in terms of what you'd *observe*, never what's wrong with the code; `README.md` never uses the word "bug"; hints escalate from "which tool" to "which line" without ever just stating the fix. Read L0-01 before writing a new one, matching that voice matters more than matching any template mechanically.
+The existing exercises share a voice: the symptom is described in terms of what you'd *observe*, never what's wrong with the code; `README.md` never uses the word "bug"; hints escalate from "which tool" to "which line" without ever just stating the fix. Read L00-01 before writing a new one, matching that voice matters more than matching any template mechanically.
 
 ### Angular exercises (Levels 9-14)
 Same layout, with three differences: the exercise folder lives in an Angular level folder (`L09-*` to `L14-*`), its `main.ts` calls `runAngularFromDir` from `labs-angular/src/angular-lab.ts` instead of `runFromDir`, and the workload is written in decorator TypeScript, which is bundled with `esbuild` at run time. Those folders have their own `tsconfig` (`labs-angular/tsconfig.json`) and are excluded from the root ones. An exercise that is about layout can run in headless Chrome instead: its `main.ts` calls `runBrowserFromDir` from `labs-angular/src/browser-lab.ts`, its `workload.ts` is plain DOM code bundled for the browser, and its only measurements are `time` (plain ms inside the page) and exact counters (L10-03); it needs Chrome or Chromium installed. A build exercise (Level 13) calls `runBuildFromDir` from `labs-angular/src/build-lab.ts` and budgets the size of the bundle. Boot the component with `withApp` from `labs-angular/src/boot.ts` and drive change detection with `appRef.tick()`. Install once with `cd labs-angular && npm ci`. The limits are listed in [labs-angular/README.md](labs-angular/README.md).

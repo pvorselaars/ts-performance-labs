@@ -16,13 +16,13 @@ Levels 0 to 8 are written; the Angular levels (9 to 14) are placeholders that fi
 Goal: know what the runtime is doing to your code, and how to look at it, before you start looking for problems.
 
 - [[4]](#ref4), V8's young-generation and full garbage collections: why one is cheap and the other is not. Needed for the Level 0 checkpoint.
-- [[5]](#ref5), how arrays are stored, and what makes them fast or slow. Directly relevant to L0-01.
+- [[5]](#ref5), how arrays are stored, and what makes them fast or slow. Directly relevant to L00-01.
 - [the runtime guide](RUNTIME.md), then [[7]](#ref7) (the interpreter), [[8]](#ref8) (the baseline compiler), [[6]](#ref6) (the optimising compiler joins the pipeline) and [[9]](#ref9) (optional).
 - [[10]](#ref10), the language-level view of allocation, reachability and collection.
 - [[11]](#ref11), [[12]](#ref12), the built-in Node.js profiling tools this lab's CLI wraps.
 - [[13]](#ref13), [[21]](#ref21), the DevTools Performance panel, where you'll open the `.cpuprofile` files, and the Chrome 124 announcement that it imports them.
 - [[14]](#ref14), [[15]](#ref15), what a flame graph is and how to read one; a viewer that opens `.cpuprofile` files.
-- [[20]](#ref20), amortised analysis of dynamic arrays, the background to why `unshift` in a loop is quadratic and `push` is not (the L0-01 solution's further reading).
+- [[20]](#ref20), amortised analysis of dynamic arrays, the background to why `unshift` in a loop is quadratic and `push` is not (the L00-01 solution's further reading).
 
 ## Level 1: Obvious hot spots
 Goal: recognise the handful of shapes that account for most "obviously slow" code, and read a profile well enough to see them.

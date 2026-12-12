@@ -12,7 +12,7 @@ It is the TypeScript sibling of [C# Performance Labs](https://pvorselaars.github
 
 1. Install [Node.js 22.18 or newer](https://nodejs.org/) (`.nvmrc` pins 22). There is no build step: Node runs the `.ts` files directly.
 2. Clone the repo, run `npm install`, and open the folder in your editor (leave the `solutions/` folders closed for now, they're the answer key).
-3. `npm run lab -- run L0-01`, expect `FAIL`.
+3. `npm run lab -- run L00-01`, expect `FAIL`.
 4. Read the [Level 0 worked example](docs/worked-example/README.md) to see what a finished attempt looks like, then work the exercise yourself.
 
 Everything below (method, profiler setup, how the harness grades a run) is reference material for once you're in the loop, not required reading before step 3.
@@ -51,14 +51,14 @@ flowchart LR
 ## Running an exercise
 ```bash
 npm run lab -- list                        # every exercise
-npm run lab -- run L0-01                   # warm up, measure 5 runs, PASS/FAIL (expect FAIL to start)
-npm run lab -- profile L0-01 --cpu-prof    # loop for 15 s and write a .cpuprofile into .profiles/
+npm run lab -- run L00-01                   # warm up, measure 5 runs, PASS/FAIL (expect FAIL to start)
+npm run lab -- profile L00-01 --cpu-prof    # loop for 15 s and write a .cpuprofile into .profiles/
 npm run lab -- lines                       # the hottest source lines in the newest .cpuprofile
-npm run lab -- cold L0-01                  # no warm-up: watch V8 tier up
+npm run lab -- cold L00-01                  # no warm-up: watch V8 tier up
 ```
 `<id>` can be any unique prefix. Add `--solution` to run the answer key. Each exercise folder also has a `package.json` with `measure` and `profile` scripts, so an IDE's npm panel picks them up.
 
-To attach your own profiler to a process, run the entry file directly: `node labs/L00-start-here/exercises/L0-01-activity-feed/main.ts --profile --seconds 15` (or add `--inspect-brk` and open `chrome://inspect`). That skips the core pinning described below, which is fine for profiling and not for timing.
+To attach your own profiler to a process, run the entry file directly: `node labs/L00-start-here/exercises/L00-01-activity-feed/main.ts --profile --seconds 15` (or add `--inspect-brk` and open `chrome://inspect`). That skips the core pinning described below, which is fine for profiling and not for timing.
 
 ### Running an exercise under a profiler, by tool
 Whatever you're using, the shape is the same: run in **profile** mode (it loops the workload for `--seconds`, default 15, so the profiler gets plenty of samples) and profile it, never debug it. Every exercise folder has two npm scripts in its `package.json`: **measure** (the pass/fail run) and **profile** (the loop). Run from that folder, they find the exercise themselves, so they're identical in every exercise. The **profile** script only loops; add `--cpu-prof` (`npm run profile -- --cpu-prof`) to also write a `.cpuprofile` into `.profiles/`.

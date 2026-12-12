@@ -25,7 +25,7 @@ npm run lab -- run L01-01
 ```
 - Profile with (see [the profiling guide](../../../../docs/PROFILING-GUIDE.md)).
 ```
-npm run lab -- profile L0-01 --cpu-prof
+npm run lab -- profile L00-01 --cpu-prof
 ```
 - Stuck? `HINTS.md`, one hint at a time. Solution: `../../solutions/L00-01-activity-feed`, only after you pass.
 

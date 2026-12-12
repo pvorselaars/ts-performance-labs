@@ -29,7 +29,7 @@ export function findProjects(): Project[] {
   return out;
 }
 
-/** Match an id exactly (case-insensitive) or as a unique prefix, e.g. "L0-01". */
+/** Match an id exactly (case-insensitive) or as a unique prefix, e.g. "L00-01". */
 export function resolveProject(idPrefix: string, kind: Project['kind']): Project {
   const all = findProjects().filter(p => p.kind === kind);
   const q = idPrefix.toLowerCase();

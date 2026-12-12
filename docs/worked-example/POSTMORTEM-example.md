@@ -1,7 +1,7 @@
 # Post-mortem
 
 You won't write one of these until Level 7, but here is the template completed for a small, real-shaped incident, so the format is familiar.
-(Fictional service; the defect is the one from L0-01. The numbers are invented for illustration.)
+(Fictional service; the defect is the one from L00-01. The numbers are invented for illustration.)
 
 ## Feed page slow for power users, 2026-09-21
 

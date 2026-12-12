@@ -15,7 +15,7 @@ const usage = `Usage: npm run lab -- <command> <id> [options]
   list           every exercise (and solution, with --solution)
   calibrate      this machine's factor: how many ms here one "reference ms" (the unit of time budgets) takes
 
-<id> is an exercise id or a unique prefix, e.g. L0-01. Leave it out when running from inside an exercise or
+<id> is an exercise id or a unique prefix, e.g. L00-01. Leave it out when running from inside an exercise or
 solution folder (e.g. its package.json's "measure" script) and that folder is used.
 
 Options:

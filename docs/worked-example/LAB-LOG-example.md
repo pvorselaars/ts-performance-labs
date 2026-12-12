@@ -1,8 +1,8 @@
 # Lab-log entry
 
-Copy of the template from `templates/LAB-LOG.md`, completed for L0-01. Compare with your own after you've tried the exercise.
+Copy of the template from `templates/LAB-LOG.md`, completed for L00-01. Compare with your own after you've tried the exercise.
 
-## L0-01 activity-feed, 2026-09-21
+## L00-01 activity-feed, 2026-09-21
 
 #### Prediction
 Something quadratic, given "one simple operation per item". Each time I double the item count I expect about 4× the time. Going from 60k to 240k items: 16×.
@@ -11,7 +11,7 @@ Something quadratic, given "one simple operation per item". Each time I double t
 177 ms / 4.0 MB allocated   (budget 15 ref-ms ≈ 15 ms on this machine → FAIL; allocation 4.0 of 8 MB → PASS)
 
 #### Profiler + mode
-`--cpu-prof` (V8 sampling profiler), via `npm run lab -- profile L0-01 --cpu-prof`
+`--cpu-prof` (V8 sampling profiler), via `npm run lab -- profile L00-01 --cpu-prof`
 
 #### What I saw
 98% of self time in `buildFeed`. Nothing else in my code has meaningful self time.

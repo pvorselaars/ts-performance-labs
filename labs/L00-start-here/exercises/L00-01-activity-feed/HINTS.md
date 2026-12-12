@@ -2,7 +2,7 @@
 
 <details><summary>Hint 1: which tool?</summary>
 
-A **sampling** CPU profile. `npm run lab -- profile L0-01 --cpu-prof` writes a `.cpuprofile` into `.profiles/`; open it in Chrome DevTools (Performance panel → load profile) or speedscope, and sort by **self time**. The harness output tells you the rest: allocation is tiny and the time is huge, so this is a CPU problem, not a memory one.
+A **sampling** CPU profile. `npm run lab -- profile L00-01 --cpu-prof` writes a `.cpuprofile` into `.profiles/`; open it in Chrome DevTools (Performance panel → load profile) or speedscope, and sort by **self time**. The harness output tells you the rest: allocation is tiny and the time is huge, so this is a CPU problem, not a memory one.
 </details>
 
 <details><summary>Hint 2: where?</summary>

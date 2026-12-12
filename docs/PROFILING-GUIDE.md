@@ -39,7 +39,7 @@ Rough overhead ordering, cheapest to most invasive: **sampling ≈ allocation sa
 ## Reading a call tree
 - **Own/self time** = time in that function's own code. **Total/cumulative** = including callees.
 - Sort by self time to find the *leaf* doing the work; then walk **up** to the first frame that's *your code*.
-- **In V8, built-ins have no frame of their own.** Time spent inside `Array.prototype.unshift`, `JSON.parse`, `Map.prototype.set` is charged to the JavaScript function that called them. So the top self-time frame is often already your code; the question becomes *which line*. (L0-01 is exactly this.) The profile viewers stop at the function, so use `npm run lab -- lines` to get the line. Garbage collection shows up separately as `(garbage collector)`, and `(program)` / `(idle)` are the engine and waiting.
+- **In V8, built-ins have no frame of their own.** Time spent inside `Array.prototype.unshift`, `JSON.parse`, `Map.prototype.set` is charged to the JavaScript function that called them. So the top self-time frame is often already your code; the question becomes *which line*. (L00-01 is exactly this.) The profile viewers stop at the function, so use `npm run lab -- lines` to get the line. Garbage collection shows up separately as `(garbage collector)`, and `(program)` / `(idle)` are the engine and waiting.
 - The biggest total-time frame is often just the entry point. It tells you nothing.
 - A function that "looks expensive" and a function that *is* expensive are different things. Trust the numbers.
 - Ask "how many times?" as well as "how long?". 1 µs x 100 million is a problem; 10 ms x 1 isn't.
@@ -57,8 +57,8 @@ Rough overhead ordering, cheapest to most invasive: **sampling ≈ allocation sa
 ## Workflows
 ### Node's built-in CPU profiler (the CLI route; works everywhere)
 ```bash
-npm run lab -- profile L0-01 --cpu-prof          # writes .profiles/CPU.*.cpuprofile
-npm run lab -- profile L0-01 --heap-prof         # writes .profiles/Heap.*.heapprofile (sampling allocations)
+npm run lab -- profile L00-01 --cpu-prof          # writes .profiles/CPU.*.cpuprofile
+npm run lab -- profile L00-01 --heap-prof         # writes .profiles/Heap.*.heapprofile (sampling allocations)
 ```
 Open a `.cpuprofile` in Chrome DevTools (Performance panel -> *Load profile*; the Performance panel imports these files since Chrome 124 [[21]](READING-LIST.md#ref21)), in the [Firefox Profiler](https://profiler.firefox.com) (load the file from disk; the hosted page can't fetch from `localhost`), or drop it on [speedscope](https://www.speedscope.app). Sort by **self time**, find the top frame, then the first frame that is *your* code.
 
@@ -77,7 +77,7 @@ npm run lab -- snapshot-diff                            # what grew between the 
 `--snapshots` collects garbage, then writes one snapshot after the warm-up and one when the loop ends, so whatever grew in between was kept alive by the workload. Each WebStorm project has a *heap snapshots (15s)* run configuration per exercise that does the same. `snapshot-diff` answers *what* grew (it streams the files, so a snapshot of a leaking program of a gigabyte is fine, though it takes a few seconds). For *why* it is still alive, open the `after` file in Chrome DevTools (Memory) and read the Retainers. A leaking exercise writes big files: keep `--seconds` small, and expect the files to be several times the live size.
 
 ### Chrome DevTools attached to Node
-1. `node --inspect-brk labs/L00-start-here/exercises/L0-01-activity-feed/main.ts --profile --seconds 15`
+1. `node --inspect-brk labs/L00-start-here/exercises/L00-01-activity-feed/main.ts --profile --seconds 15`
 2. Open `chrome://inspect`, click **inspect** on the target
 3. For memory: take heap snapshots at different points, use the **Comparison** view, then look at **Retainers**.
 
