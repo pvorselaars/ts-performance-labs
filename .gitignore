@@ -12,3 +12,4 @@ dist/
 *.nettrace
 /site/
 .venv-docs/
+isolate-*.log

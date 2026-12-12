@@ -1,5 +1,5 @@
 // Writes WebStorm / IntelliJ run configurations into .run/ (shared with the project, unlike .idea/): for every exercise a
-// "measure" configuration, and for those that can be profiled a "profile (15s)" one with WebStorm's V8 profiler switched on,
+// "measure" configuration, and for those that can be profiled a "profile (15s)" one with WebStorm's V8 profiler switched on (the `do-profile` attribute that the IDE itself writes when you tick "Record CPU profiling info"),
 // grouped in folders by level; plus npm configurations for the gate, the type-check and the docs.
 //
 //   npm run run-configs
@@ -32,7 +32,7 @@ for (const p of findProjects().filter(p => p.kind === 'exercise')) {
   write(`${p.id} measure`, `  <configuration default="false" name="${esc(p.id)} measure" type="NodeJSConfigurationType" application-parameters="" path-to-js-file="${main}" working-dir="$PROJECT_DIR$" folderName="${folder}">\n    <method v="2" />\n  </configuration>`);
   count++;
   if (profilable) {
-    write(`${p.id} profile`, `  <configuration default="false" name="${esc(p.id)} profile (15s)" type="NodeJSConfigurationType" application-parameters="--profile --seconds 15" path-to-js-file="${main}" working-dir="$PROJECT_DIR$" folderName="${folder}">\n    <profiling>\n      <option name="profile" value="true" />\n    </profiling>\n    <method v="2" />\n  </configuration>`);
+    write(`${p.id} profile`, `  <configuration default="false" name="${esc(p.id)} profile (15s)" type="NodeJSConfigurationType" application-parameters="--profile --seconds 15" path-to-js-file="${main}" working-dir="$PROJECT_DIR$" folderName="${folder}">\n    <EXTENSION ID="com.jetbrains.nodejs.run.NodeJSProfilingRunConfigurationExtension">\n      <profiling allow-runtime-heap-snapshot="true" do-profile="true" />\n    </EXTENSION>\n    <method v="2" />\n  </configuration>`);
     count++;
   }
 }
