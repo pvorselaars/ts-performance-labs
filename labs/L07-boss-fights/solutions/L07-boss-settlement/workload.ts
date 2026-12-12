@@ -1,7 +1,17 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Txn { ref: string; account: string; cents: number; day: number }
-export interface Settlement { accounts: number; unique: number; duplicates: number; totals: Record<string, number> }
+export interface Txn {
+  ref: string;
+  account: string;
+  cents: number;
+  day: number;
+}
+export interface Settlement {
+  accounts: number;
+  unique: number;
+  duplicates: number;
+  totals: Record<string, number>;
+}
 
 // Every settled transaction leaves an audit entry, so support can answer "what happened to this payment?" later.
 const audit = new WeakMap<Txn, { settledAt: number; trail: number[] }>();
@@ -26,7 +36,12 @@ export function settle(txns: Txn[]): Settlement {
     audit.set(t, { settledAt: t.day, trail });
   }
 
-  return { accounts: Object.keys(totals).length, unique: unique.length, duplicates: txns.length - unique.length, totals };
+  return {
+    accounts: Object.keys(totals).length,
+    unique: unique.length,
+    duplicates: txns.length - unique.length,
+    totals,
+  };
 }
 
 function createFeed(count: number): Txn[] {
@@ -43,6 +58,7 @@ function createFeed(count: number): Txn[] {
 export function workload(): number {
   const result = settle(createFeed(12_000));
   let checksum = 0;
-  for (const [account, cents] of Object.entries(result.totals)) checksum = (checksum * 31 + cents + account.length) % 1_000_000_007;
+  for (const [account, cents] of Object.entries(result.totals))
+    checksum = (checksum * 31 + cents + account.length) % 1_000_000_007;
   return checksum * 1_000_003 + result.unique * 7 + result.duplicates;
 }

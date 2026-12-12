@@ -5,7 +5,7 @@ import * as settings from './pages/settings.ts';
 type Page = { render(user: string): string };
 const routes: Record<string, () => Page | Promise<Page>> = {
   '/': () => home,
-  '/admin': () => import('./pages/admin.ts'),       // loaded the first time someone goes there
+  '/admin': () => import('./pages/admin.ts'), // loaded the first time someone goes there
   '/reports': () => import('./pages/reports.ts'),
   '/settings': () => settings,
 };

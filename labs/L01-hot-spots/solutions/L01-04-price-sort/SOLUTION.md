@@ -4,7 +4,7 @@
 Captured with `npm run lab -- profile L01-04 --seconds 4 --cpu-prof` and read from the raw `.cpuprofile` (Node 24.22, V8 13.6):
 
 - **Harness output:** about 122 ms against a budget of about 30 ms. Allocation is about 3 MB, which is within budget. Only time failed.
-- **Sampling:** 96% of self time (4,067 of 4,242 samples) is in the anonymous comparator passed to `sort`. `npm run lab -- lines` puts 92% of all samples on the loop inside `landedCostCents` (`workload.ts:8`): V8 has inlined it into the comparator. The sort itself, the generator and the checksum loop are noise. The garbage collector is under 1%.
+- **Sampling:** 96% of self time (4,067 of 4,242 samples) is in the anonymous comparator passed to `sort`. `npm run lab -- lines` puts 92% of all samples on the loop inside `landedCostCents` (`workload.ts:14`): V8 has inlined it into the comparator. The sort itself, the generator and the checksum loop are noise. The garbage collector is under 1%.
 - **Call count:** sorting 20,000 elements calls the comparator about 260,000 times (measured on random numbers, so an estimate). Each call computes two costs, so about 520,000 cost computations are made for 20,000 products, roughly 26 per product.
 
 ## Root cause

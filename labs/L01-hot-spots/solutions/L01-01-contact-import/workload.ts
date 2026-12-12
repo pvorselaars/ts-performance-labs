@@ -1,6 +1,10 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Contact { id: number; name: string; email: string }
+export interface Contact {
+  id: number;
+  name: string;
+  email: string;
+}
 
 // A Set answers "have I seen this?" in one hash lookup, however many rows came before.
 export function importContacts(rows: Contact[]): Contact[] {

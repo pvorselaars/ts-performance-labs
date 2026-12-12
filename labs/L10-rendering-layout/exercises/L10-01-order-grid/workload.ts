@@ -2,14 +2,24 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { createRng, hash32 } from '../../../../src/harness-node/lab.ts';
 import { withApp } from '../../../../labs-angular/src/boot.ts';
 
-interface Order { id: number; customer: string; cents: number; status: string }
+interface Order {
+  id: number;
+  customer: string;
+  cents: number;
+  status: string;
+}
 
-const RowHeight = 32;       // px
-const ViewportRows = 20;    // rows visible at once
+const RowHeight = 32; // px
+const ViewportRows = 20; // rows visible at once
 
 function createOrders(count: number): Order[] {
   const next = createRng(42);
-  return Array.from({ length: count }, (_, i) => ({ id: i + 1, customer: `Customer ${next(5_000)}`, cents: 500 + next(250_000), status: ['open', 'paid', 'shipped', 'returned'][next(4)]! }));
+  return Array.from({ length: count }, (_, i) => ({
+    id: i + 1,
+    customer: `Customer ${next(5_000)}`,
+    cents: 500 + next(250_000),
+    status: ['open', 'paid', 'shipped', 'returned'][next(4)]!,
+  }));
 }
 
 let rowsRendered = 0;
@@ -37,8 +47,13 @@ let rowsRendered = 0;
 class GridComponent {
   readonly orders = createOrders(10_000);
   scrollTop = 0;
-  label(o: Order): string { rowsRendered++; return (o.cents / 100).toLocaleString('nl-NL', { style: 'currency', currency: 'EUR' }); }
-  scrollTo(top: number): void { this.scrollTop = top; }
+  label(o: Order): string {
+    rowsRendered++;
+    return (o.cents / 100).toLocaleString('nl-NL', { style: 'currency', currency: 'EUR' });
+  }
+  scrollTo(top: number): void {
+    this.scrollTop = top;
+  }
 }
 
 /** What a user would see: the text of the rows that sit inside the viewport. */
@@ -72,4 +87,6 @@ export async function workload(): Promise<number> {
 let domNodes = 0;
 
 /** Exact counters for `maxMetrics`. */
-export function counts(): Record<string, number> { return { rowsRendered, domNodes }; }
+export function counts(): Record<string, number> {
+  return { rowsRendered, domNodes };
+}

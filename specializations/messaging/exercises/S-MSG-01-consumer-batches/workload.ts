@@ -1,13 +1,19 @@
 import { createRng, hash32 } from '../../../../src/harness-node/lab.ts';
 
-interface Message { id: number; payload: string }
+interface Message {
+  id: number;
+  payload: string;
+}
 
 let dbWrites = 0;
 let failedWrites = 0;
 
 class PoisonError extends Error {
   readonly id: number;
-  constructor(id: number) { super(`message ${id} cannot be stored`); this.id = id; }
+  constructor(id: number) {
+    super(`message ${id} cannot be stored`);
+    this.id = id;
+  }
 }
 
 // ---- The database (a stand-in): one round trip per call, about a millisecond whatever the number of rows. Some
@@ -17,7 +23,11 @@ const POISON = new Set([17, 120, 244]);
 async function dbWrite(rows: Message[]): Promise<void> {
   dbWrites++;
   await new Promise<void>((resolve) => setTimeout(resolve, 1));
-  for (const row of rows) if (POISON.has(row.id)) { failedWrites++; throw new PoisonError(row.id); }
+  for (const row of rows)
+    if (POISON.has(row.id)) {
+      failedWrites++;
+      throw new PoisonError(row.id);
+    }
   for (const row of rows) stored.push(row.id);
 }
 
@@ -32,18 +42,29 @@ const MaxAttempts = 20;
 async function consume(queue: Message[], deadLetters: number[]): Promise<void> {
   for (const message of queue) {
     for (let attempt = 1; ; attempt++) {
-      try { await dbWrite([message]); break; }
-      catch (e) { if (attempt >= MaxAttempts) { deadLetters.push((e as PoisonError).id); break; } }
+      try {
+        await dbWrite([message]);
+        break;
+      } catch (e) {
+        if (attempt >= MaxAttempts) {
+          deadLetters.push((e as PoisonError).id);
+          break;
+        }
+      }
     }
   }
 }
 
 export async function workload(): Promise<number> {
-  dbWrites = 0; failedWrites = 0; stored.length = 0;
+  dbWrites = 0;
+  failedWrites = 0;
+  stored.length = 0;
   const deadLetters: number[] = [];
   await consume(createQueue(), deadLetters);
   return hash32(`${stored.join(',')}|${deadLetters.sort((a, b) => a - b).join(',')}`) >>> 0;
 }
 
 /** Exact counters for `maxMetrics`. */
-export function counts(): Record<string, number> { return { dbWrites, failedWrites }; }
+export function counts(): Record<string, number> {
+  return { dbWrites, failedWrites };
+}

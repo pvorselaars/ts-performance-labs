@@ -1,10 +1,33 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Customer { id: number; name: string; country: string; vatPct: number }
-export interface Line { sku: string; qty: number; unitCents: number }
-export interface Entry { at: number; by: string; action: string }
-export interface Invoice { id: number; customerId: number; lines: Line[]; note: string; history: Entry[] }
-export interface Bill { invoice: number; customer: string; totalCents: number }
+export interface Customer {
+  id: number;
+  name: string;
+  country: string;
+  vatPct: number;
+}
+export interface Line {
+  sku: string;
+  qty: number;
+  unitCents: number;
+}
+export interface Entry {
+  at: number;
+  by: string;
+  action: string;
+}
+export interface Invoice {
+  id: number;
+  customerId: number;
+  lines: Line[];
+  note: string;
+  history: Entry[];
+}
+export interface Bill {
+  invoice: number;
+  customer: string;
+  totalCents: number;
+}
 
 function customerFor(customers: Customer[], id: number): Customer {
   return customers.find((c) => c.id === id)!;
@@ -32,18 +55,42 @@ export function runInvoices(customers: Customer[], invoices: Invoice[]): Bill[] 
   prepared.sort((a, b) => netCents(a) - netCents(b) || a.id - b.id);
   return prepared.map((inv) => {
     const customer = customerFor(customers, inv.customerId);
-    return { invoice: inv.id, customer: customer.name, totalCents: Math.round(netCents(inv) * (1 + customer.vatPct / 100)) };
+    return {
+      invoice: inv.id,
+      customer: customer.name,
+      totalCents: Math.round(netCents(inv) * (1 + customer.vatPct / 100)),
+    };
   });
 }
 
 function createData(customerCount: number, invoiceCount: number): { customers: Customer[]; invoices: Invoice[] } {
   const next = createRng(42);
   const customers: Customer[] = [];
-  for (let i = 0; i < customerCount; i++) customers.push({ id: i * 3 + 1, name: `Customer ${i}`, country: ['NL', 'DE', 'FR'][next(3)], vatPct: [21, 19, 20][next(3)] });
+  for (let i = 0; i < customerCount; i++)
+    customers.push({
+      id: i * 3 + 1,
+      name: `Customer ${i}`,
+      country: ['NL', 'DE', 'FR'][next(3)],
+      vatPct: [21, 19, 20][next(3)],
+    });
   const invoices: Invoice[] = [];
   for (let i = 0; i < invoiceCount; i++) {
-    const lines: Line[] = Array.from({ length: next(9) + 4 }, () => ({ sku: `SKU-${next(900)}`, qty: next(9) + 1, unitCents: next(20_000) + 100 }));
-    invoices.push({ id: i + 1, customerId: customers[next(customerCount)].id, lines, note: `  note ${next(1000)}  `, history: Array.from({ length: 8 }, (_, h) => ({ at: 1_700_000_000 + h * 3_600, by: `clerk-${next(50)}`, action: ['created', 'checked', 'approved', 'queued'][next(4)] })) });
+    const lines: Line[] = Array.from({ length: next(9) + 4 }, () => ({
+      sku: `SKU-${next(900)}`,
+      qty: next(9) + 1,
+      unitCents: next(20_000) + 100,
+    }));
+    invoices.push({
+      id: i + 1,
+      customerId: customers[next(customerCount)].id,
+      lines,
+      note: `  note ${next(1000)}  `,
+      history: Array.from({ length: 8 }, (_, h) => ({
+        at: 1_700_000_000 + h * 3_600,
+        by: `clerk-${next(50)}`,
+        action: ['created', 'checked', 'approved', 'queued'][next(4)],
+      })),
+    });
   }
   return { customers, invoices };
 }

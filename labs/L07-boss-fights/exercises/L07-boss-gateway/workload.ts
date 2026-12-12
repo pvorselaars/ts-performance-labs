@@ -1,10 +1,26 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface User { id: number; name: string; email: string }
-export interface Pref { userId: number; digest: boolean; locale: string }
-export interface Block { id: number; text: string; style: { bold: boolean; color: string; size: number } }
-export interface Message { to: string; subject: string; blocks: Block[] }
+export interface User {
+  id: number;
+  name: string;
+  email: string;
+}
+export interface Pref {
+  userId: number;
+  digest: boolean;
+  locale: string;
+}
+export interface Block {
+  id: number;
+  text: string;
+  style: { bold: boolean; color: string; size: number };
+}
+export interface Message {
+  to: string;
+  subject: string;
+  blocks: Block[];
+}
 
 // ---- Preference service (a stand-in; not yours to change). About 4 ms per call; it turns callers away once 10 are in flight.
 const LatencyMs = 4;
@@ -26,7 +42,11 @@ function createTemplate(): Message {
   const next = createRng(7);
   const blocks: Block[] = [];
   for (let i = 0; i < 400; i++) {
-    blocks.push({ id: i, text: `Paragraph ${i}: ` + 'lorem ipsum dolor sit amet '.repeat(10 + next(10)), style: { bold: next(2) === 0, color: `#${next(0xffffff).toString(16)}`, size: 10 + next(6) } });
+    blocks.push({
+      id: i,
+      text: `Paragraph ${i}: ` + 'lorem ipsum dolor sit amet '.repeat(10 + next(10)),
+      style: { bold: next(2) === 0, color: `#${next(0xffffff).toString(16)}`, size: 10 + next(6) },
+    });
   }
   return { to: '', subject: 'Your weekly summary', blocks };
 }
@@ -58,7 +78,11 @@ export function fingerprint(m: Message): number {
 }
 
 export async function workload(): Promise<number> {
-  const users: User[] = Array.from({ length: 120 }, (_, i) => ({ id: i + 1, name: `User ${i + 1}`, email: `user${i + 1}@example.test` }));
+  const users: User[] = Array.from({ length: 120 }, (_, i) => ({
+    id: i + 1,
+    name: `User ${i + 1}`,
+    email: `user${i + 1}@example.test`,
+  }));
   const prefs = await loadPrefs(users);
   const messages = users.map((u, i) => buildMessage(u, prefs[i]));
   let checksum = 0;

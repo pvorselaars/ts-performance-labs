@@ -1,6 +1,10 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Contact { id: number; name: string; email: string }
+export interface Contact {
+  id: number;
+  name: string;
+  email: string;
+}
 
 // First occurrence wins; emails are compared case-insensitively.
 export function importContacts(rows: Contact[]): Contact[] {

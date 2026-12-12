@@ -23,7 +23,10 @@ function surveyRule(group: AbstractControl): ValidationErrors | null {
 }
 
 /** The questionnaire definition, as the server would send it. */
-const schema = Array.from({ length: Sections }, (_, s) => ({ id: `s${s}`, questions: Array.from({ length: QuestionsPerSection }, (_, q) => `q${s}_${q}`) }));
+const schema = Array.from({ length: Sections }, (_, s) => ({
+  id: `s${s}`,
+  questions: Array.from({ length: QuestionsPerSection }, (_, q) => `q${s}_${q}`),
+}));
 
 @Component({
   selector: 'app-survey',
@@ -38,7 +41,10 @@ class Survey {
     // The progress summary is kept up to date from the form's value.
     this.form.valueChanges.subscribe((value) => {
       summaryUpdates++;
-      this.answered = Object.values(value as Record<string, Record<string, string>>).reduce((n, s) => n + Object.values(s).filter((v) => v !== '').length, 0);
+      this.answered = Object.values(value as Record<string, Record<string, string>>).reduce(
+        (n, s) => n + Object.values(s).filter((v) => v !== '').length,
+        0,
+      );
     });
     this.build();
   }
@@ -55,7 +61,8 @@ class Survey {
 
 // A respondent opens the survey (the form is built) and then answers 100 questions.
 export async function workload(): Promise<number> {
-  validatorCalls = 0; summaryUpdates = 0;
+  validatorCalls = 0;
+  summaryUpdates = 0;
   const next = createRng(42);
   return withApp(Survey, 'app-survey', (app, doc) => {
     const page = app.components[0]!.instance as Survey;
@@ -63,7 +70,10 @@ export async function workload(): Promise<number> {
     let checksum = hash32(doc.body.textContent ?? '');
     for (let i = 0; i < 100; i++) {
       const s = schema[next(Sections)]!;
-      page.form.get(s.id)!.get(s.questions[next(QuestionsPerSection)]!)!.setValue(`answer ${next(1000)}`);
+      page.form
+        .get(s.id)!
+        .get(s.questions[next(QuestionsPerSection)]!)!
+        .setValue(`answer ${next(1000)}`);
       app.tick();
       checksum = (checksum * 31 + hash32(doc.body.textContent ?? '')) % 1_000_000_007;
     }
@@ -72,4 +82,6 @@ export async function workload(): Promise<number> {
 }
 
 /** Exact counters for `maxMetrics`. */
-export function counts(): Record<string, number> { return { validatorCalls, summaryUpdates }; }
+export function counts(): Record<string, number> {
+  return { validatorCalls, summaryUpdates };
+}

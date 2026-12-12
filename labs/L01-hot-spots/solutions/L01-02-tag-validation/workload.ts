@@ -17,7 +17,8 @@ function createTags(count: number): string[] {
   };
   const tags: string[] = [];
   for (let i = 0; i < count; i++) {
-    if (i % 150 === 149) tags.push(word(23) + '!'); // pasted from somewhere else, with a stray character
+    if (i % 150 === 149)
+      tags.push(word(23) + '!'); // pasted from somewhere else, with a stray character
     else if (next(3) === 0) tags.push(`${word(next(6) + 2)}-${word(next(6) + 2)}`);
     else tags.push(word(next(12) + 4));
   }
@@ -29,7 +30,10 @@ export function workload(): number {
   let valid = 0;
   let checksum = 0;
   for (let i = 0; i < tags.length; i++) {
-    if (isValidTag(tags[i])) { valid++; checksum = (checksum * 31 + i) % 1_000_000_007; }
+    if (isValidTag(tags[i])) {
+      valid++;
+      checksum = (checksum * 31 + i) % 1_000_000_007;
+    }
   }
   return checksum * 1_000_003 + valid;
 }

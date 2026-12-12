@@ -2,11 +2,31 @@
 import { withApp } from '../../../../labs-angular/src/boot.ts';
 import { AsyncPipe } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { BehaviorSubject, debounceTime, distinctUntilChanged, map, Observable, shareReplay, Subject, switchMap, takeUntil, timer } from 'rxjs';
+import {
+  BehaviorSubject,
+  debounceTime,
+  distinctUntilChanged,
+  map,
+  Observable,
+  shareReplay,
+  Subject,
+  switchMap,
+  takeUntil,
+  timer,
+} from 'rxjs';
 import { createRng, hash32 } from '../../../../src/harness-node/lab.ts';
 
-interface Order { id: number; customer: string; cents: number }
-interface Quote { seq: number; netCents: number; vatCents: number; rate: number }
+interface Order {
+  id: number;
+  customer: string;
+  cents: number;
+}
+interface Quote {
+  seq: number;
+  netCents: number;
+  vatCents: number;
+  rate: number;
+}
 
 let searchRequests = 0;
 let orderRequests = 0;
@@ -19,13 +39,19 @@ function tracked<T>(source: Observable<T>): Observable<T> {
   return new Observable<T>((subscriber) => {
     openSubscriptions++;
     const inner = source.subscribe(subscriber);
-    return () => { openSubscriptions--; inner.unsubscribe(); };
+    return () => {
+      openSubscriptions--;
+      inner.unsubscribe();
+    };
   });
 }
 
 const Catalog = (() => {
   const next = createRng(42);
-  return Array.from({ length: 400 }, (_, i) => `item ${String.fromCharCode(97 + next(26))}${String.fromCharCode(97 + next(26))}${next(1000)} #${i}`);
+  return Array.from(
+    { length: 400 },
+    (_, i) => `item ${String.fromCharCode(97 + next(26))}${String.fromCharCode(97 + next(26))}${next(1000)} #${i}`,
+  );
 })();
 
 /** The search service (a stand-in): one request per call, answered after 3 ms. */
@@ -44,18 +70,26 @@ function fetchOrders(version: number): Observable<Order[]> {
   return new Observable<Order[]>((subscriber) => {
     orderRequests++;
     const next = createRng(1_000 + version);
-    const orders = Array.from({ length: 40 }, (_, i) => ({ id: i + 1, customer: `Customer ${next(500)}`, cents: 1_000 + next(90_000) }));
-    const timerSub = timer(2).subscribe(() => { subscriber.next(orders); subscriber.complete(); });
+    const orders = Array.from({ length: 40 }, (_, i) => ({
+      id: i + 1,
+      customer: `Customer ${next(500)}`,
+      cents: 1_000 + next(90_000),
+    }));
+    const timerSub = timer(2).subscribe(() => {
+      subscriber.next(orders);
+      subscriber.complete();
+    });
     return () => timerSub.unsubscribe();
   });
 }
 
 const next0 = createRng(7);
 const quotes: Quote[] = Array.from({ length: 600 }, (_, i) => {
-  const netCents = 10_000 + next0(90_000), rate = 80 + next0(40);
+  const netCents = 10_000 + next0(90_000),
+    rate = 80 + next0(40);
   return { seq: i + 1, netCents, vatCents: Math.round(netCents * 0.21), rate };
 });
-let current = quotes[0]!;   // the quote the store holds right now, to recognise a screen built from mixed quotes
+let current = quotes[0]!; // the quote the store holds right now, to recognise a screen built from mixed quotes
 
 /** Builds the text of the price panel. The shop's own code: it is not what you are tuning. */
 function formatPanel(netCents: number, vatCents: number, rate: number): string {
@@ -105,21 +139,32 @@ class DeskComponent implements OnInit, OnDestroy {
   private readonly destroyed$ = new Subject<void>();
 
   ngOnInit(): void {
-    this.typed$.pipe(
-      debounceTime(100),
-      distinctUntilChanged(),
-      switchMap((query) => search(query)),
-      switchMap((results) => {
-        this.results = results;
-        return results.length > 0 ? liveStock(results[0]!) : [];
-      }),
-      takeUntil(this.destroyed$),
-    ).subscribe((stock) => { this.firstStockShown = stock > 0 ? 'in stock' : 'none'; });
+    this.typed$
+      .pipe(
+        debounceTime(100),
+        distinctUntilChanged(),
+        switchMap((query) => search(query)),
+        switchMap((results) => {
+          this.results = results;
+          return results.length > 0 ? liveStock(results[0]!) : [];
+        }),
+        takeUntil(this.destroyed$),
+      )
+      .subscribe((stock) => {
+        this.firstStockShown = stock > 0 ? 'in stock' : 'none';
+      });
   }
 
-  ngOnDestroy(): void { this.destroyed$.next(); this.destroyed$.complete(); }
-  total(orders: Order[]): number { return orders.reduce((sum, o) => sum + o.cents, 0); }
-  largest(orders: Order[]): number { return orders.reduce((max, o) => Math.max(max, o.cents), 0); }
+  ngOnDestroy(): void {
+    this.destroyed$.next();
+    this.destroyed$.complete();
+  }
+  total(orders: Order[]): number {
+    return orders.reduce((sum, o) => sum + o.cents, 0);
+  }
+  largest(orders: Order[]): number {
+    return orders.reduce((max, o) => Math.max(max, o.cents), 0);
+  }
 }
 
 const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -127,18 +172,38 @@ const pause = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 // A trader works at the desk: types a search a key at a time, refreshes the orders five times, and quotes keep arriving
 // (600 of them). Then the trader leaves the page.
 export async function workload(): Promise<number> {
-  searchRequests = 0; orderRequests = 0; formatCalls = 0; glitches = 0; openSubscriptions = 0; current = quotes[0]!;
+  searchRequests = 0;
+  orderRequests = 0;
+  formatCalls = 0;
+  glitches = 0;
+  openSubscriptions = 0;
+  current = quotes[0]!;
   const text = await withApp(DeskComponent, 'app-desk', async (app, doc) => {
     const page = app.components[0]!.instance as DeskComponent;
-    await pause(12); app.tick();
+    await pause(12);
+    app.tick();
     let q = 0;
-    const feed = (n: number) => { for (let i = 0; i < n; i++) { current = quotes[q++]!; page.quote$.next(current); } };
+    const feed = (n: number) => {
+      for (let i = 0; i < n; i++) {
+        current = quotes[q++]!;
+        page.quote$.next(current);
+      }
+    };
     for (const word of ['item k2', 'item a']) {
-      for (let n = 1; n <= word.length; n++) { page.typed$.next(word.slice(0, n)); feed(20); await pause(10); }
+      for (let n = 1; n <= word.length; n++) {
+        page.typed$.next(word.slice(0, n));
+        feed(20);
+        await pause(10);
+      }
       await pause(250);
       app.tick();
     }
-    for (let version = 2; version <= 6; version++) { page.version$.next(version); feed(20); await pause(12); app.tick(); }
+    for (let version = 2; version <= 6; version++) {
+      page.version$.next(version);
+      feed(20);
+      await pause(12);
+      app.tick();
+    }
     feed(quotes.length - q);
     app.tick();
     return doc.body.textContent ?? '';
@@ -147,4 +212,6 @@ export async function workload(): Promise<number> {
 }
 
 /** Exact counters for `maxMetrics`. `openSubscriptions` is read after the page has been destroyed. */
-export function counts(): Record<string, number> { return { searchRequests, orderRequests, formatCalls, glitches, openSubscriptions }; }
+export function counts(): Record<string, number> {
+  return { searchRequests, orderRequests, formatCalls, glitches, openSubscriptions };
+}

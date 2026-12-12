@@ -6,7 +6,11 @@ function createConfig(): Record<string, unknown> {
   const next = createRng(5);
   const config: Record<string, unknown> = {};
   for (let s = 0; s < 600; s++) {
-    config[`section-${s}`] = { enabled: next(2) === 1, limits: Array.from({ length: 40 }, () => next(1_000)), label: `Section ${next(10_000)} (${'x'.repeat(40)})` };
+    config[`section-${s}`] = {
+      enabled: next(2) === 1,
+      limits: Array.from({ length: 40 }, () => next(1_000)),
+      label: `Section ${next(10_000)} (${'x'.repeat(40)})`,
+    };
   }
   return config;
 }
@@ -22,7 +26,10 @@ let sessionCount = 0;
 export function createService(): Server {
   return createServer((req, res) => {
     const url = new URL(req.url ?? '/', 'http://service.test');
-    const send = (body: string) => { res.writeHead(200, { 'content-type': 'text/plain' }); res.end(body); };
+    const send = (body: string) => {
+      res.writeHead(200, { 'content-type': 'text/plain' });
+      res.end(body);
+    };
 
     if (url.pathname === '/export') {
       // The caller gets the settings, stamped with the request number.

@@ -5,13 +5,16 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { createRng, hash32 } from '../../../../src/harness-node/lab.ts';
 
 const Lines = 150;
-const Limit = 4_000_000;   // cents: an invoice may not go over this
+const Limit = 4_000_000; // cents: an invoice may not go over this
 
 let formatCalls = 0;
 let summedValues = 0;
 let validatorRuns = 0;
 
-const euro = (cents: number): string => { formatCalls++; return (cents / 100).toLocaleString('nl-NL', { style: 'currency', currency: 'EUR' }); };
+const euro = (cents: number): string => {
+  formatCalls++;
+  return (cents / 100).toLocaleString('nl-NL', { style: 'currency', currency: 'EUR' });
+};
 
 @Component({
   selector: 'app-invoice',
@@ -45,20 +48,25 @@ class InvoiceForm {
   overBudget = this.total > Limit;
 
   constructor() {
-    this.indexes.forEach((i) => this.form.get('line' + i)!.valueChanges.subscribe((value) => {
-      const cents = Number(value) || 0;
-      this.total += cents - this.values[i]!; summedValues += 2;
-      this.values[i] = cents;
-      this.amounts[i] = euro(cents);
-      this.totalText = euro(this.total);
-      this.overBudget = this.total > Limit;
-    }));
+    this.indexes.forEach((i) =>
+      this.form.get('line' + i)!.valueChanges.subscribe((value) => {
+        const cents = Number(value) || 0;
+        this.total += cents - this.values[i]!;
+        summedValues += 2;
+        this.values[i] = cents;
+        this.amounts[i] = euro(cents);
+        this.totalText = euro(this.total);
+        this.overBudget = this.total > Limit;
+      }),
+    );
   }
 }
 
 // The clerk fills in the invoice: 60 edits, one field at a time. A few of them push it over the limit.
 export async function workload(): Promise<number> {
-  formatCalls = 0; summedValues = 0; validatorRuns = 0;
+  formatCalls = 0;
+  summedValues = 0;
+  validatorRuns = 0;
   const next = createRng(42);
   return withApp(InvoiceForm, 'app-invoice', (app, doc) => {
     const page = app.components[0]!.instance as InvoiceForm;
@@ -68,11 +76,17 @@ export async function workload(): Promise<number> {
       const line = next(Lines);
       page.form.get('line' + line)!.setValue(edit % 7 === 6 ? 3_000_000 : next(60_000));
       app.tick();
-      checksum = (checksum * 31 + hash32(doc.querySelector('.total')?.textContent ?? '') + (doc.querySelector('.error') ? 1 : 0)) % 1_000_000_007;
+      checksum =
+        (checksum * 31 +
+          hash32(doc.querySelector('.total')?.textContent ?? '') +
+          (doc.querySelector('.error') ? 1 : 0)) %
+        1_000_000_007;
     }
     return checksum;
   });
 }
 
 /** Exact counters for `maxMetrics`. */
-export function counts(): Record<string, number> { return { formatCalls, summedValues, validatorRuns }; }
+export function counts(): Record<string, number> {
+  return { formatCalls, summedValues, validatorRuns };
+}

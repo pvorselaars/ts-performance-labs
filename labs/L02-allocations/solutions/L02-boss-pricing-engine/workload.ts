@@ -1,20 +1,45 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
 export interface RawLine {
-  feed: number; sku: number; qty: number; unitCents: number;
-  discountPct?: number; promo?: string; gift?: boolean; region?: string; channel?: string; coupon?: number; note?: string;
+  feed: number;
+  sku: number;
+  qty: number;
+  unitCents: number;
+  discountPct?: number;
+  promo?: string;
+  gift?: boolean;
+  region?: string;
+  channel?: string;
+  coupon?: number;
+  note?: string;
 }
 export interface Line {
-  sku: number; qty: number; unitCents: number;
-  discountPct?: number; promo?: string; gift?: boolean; region?: string; channel?: string; coupon?: number; note?: string;
+  sku: number;
+  qty: number;
+  unitCents: number;
+  discountPct?: number;
+  promo?: string;
+  gift?: boolean;
+  region?: string;
+  channel?: string;
+  coupon?: number;
+  note?: string;
 }
 
 // Lines arrive from six order feeds that fill in whichever optional fields they have, each in its own order.
 // One literal, every property, always in the same order: every line has the same shape.
 export function parseLine(raw: RawLine): Line {
   return {
-    sku: raw.sku, qty: raw.qty, unitCents: raw.unitCents,
-    discountPct: raw.discountPct, promo: raw.promo, gift: raw.gift, region: raw.region, channel: raw.channel, coupon: raw.coupon, note: raw.note,
+    sku: raw.sku,
+    qty: raw.qty,
+    unitCents: raw.unitCents,
+    discountPct: raw.discountPct,
+    promo: raw.promo,
+    gift: raw.gift,
+    region: raw.region,
+    channel: raw.channel,
+    coupon: raw.coupon,
+    note: raw.note,
   };
 }
 

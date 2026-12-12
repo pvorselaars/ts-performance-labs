@@ -14,8 +14,12 @@ let throws = 0;
 /** Turns a rule into a checking function: patterns are compiled to regular expressions, nested rules to nested checks. */
 function compile(rule: Rule): Check {
   compilations++;
-  if (rule.type === 'int') return (v) => (Number.isInteger(v) && (v as number) >= rule.min && (v as number) <= rule.max ? null : 'int');
-  if (rule.type === 'string') { const re = new RegExp(rule.pattern); return (v) => (typeof v === 'string' && re.test(v) ? null : 'string'); }
+  if (rule.type === 'int')
+    return (v) => (Number.isInteger(v) && (v as number) >= rule.min && (v as number) <= rule.max ? null : 'int');
+  if (rule.type === 'string') {
+    const re = new RegExp(rule.pattern);
+    return (v) => (typeof v === 'string' && re.test(v) ? null : 'string');
+  }
   const item = compile(rule.of);
   return (v) => (Array.isArray(v) && v.length <= rule.maxLength && v.every((x) => item(x) === null) ? null : 'array');
 }
@@ -29,7 +33,10 @@ const OrderSchema: Schema = {
 
 class ValidationError extends Error {
   readonly field: string;
-  constructor(field: string) { super(`invalid ${field}`); this.field = field; }
+  constructor(field: string) {
+    super(`invalid ${field}`);
+    this.field = field;
+  }
 }
 
 /** Throws on the first bad field. */
@@ -55,15 +62,25 @@ const BATCH = (() => {
 })();
 
 export function workload(): number {
-  compilations = 0; throws = 0;
+  compilations = 0;
+  throws = 0;
   const rejected: Record<string, number> = {};
   let accepted = 0;
   for (const line of BATCH) {
     const record = JSON.parse(line) as Record<string, unknown>;
-    try { validate(OrderSchema, record); accepted++; } catch (e) { throws++; const f = (e as ValidationError).field; rejected[f] = (rejected[f] ?? 0) + 1; }
+    try {
+      validate(OrderSchema, record);
+      accepted++;
+    } catch (e) {
+      throws++;
+      const f = (e as ValidationError).field;
+      rejected[f] = (rejected[f] ?? 0) + 1;
+    }
   }
   return hash32(`${accepted}|${Object.entries(rejected).sort().join(',')}`) >>> 0;
 }
 
 /** Exact counters for `maxMetrics`. */
-export function counts(): Record<string, number> { return { compilations, throws }; }
+export function counts(): Record<string, number> {
+  return { compilations, throws };
+}

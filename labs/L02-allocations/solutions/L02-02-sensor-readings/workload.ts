@@ -1,9 +1,23 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Reading { sensor: number; value: number; at: number; unit?: string; flag?: boolean; note?: string }
+export interface Reading {
+  sensor: number;
+  value: number;
+  at: number;
+  unit?: string;
+  flag?: boolean;
+  note?: string;
+}
 
 // One literal, always the same properties in the same order: every reading has the same hidden class.
-export function parseReading(raw: { sensor: number; value: number; at: number; unit?: string; flag?: boolean; note?: string }): Reading {
+export function parseReading(raw: {
+  sensor: number;
+  value: number;
+  at: number;
+  unit?: string;
+  flag?: boolean;
+  note?: string;
+}): Reading {
   return {
     sensor: raw.sensor,
     value: raw.value,
@@ -24,7 +38,11 @@ function createRaw(count: number) {
   const next = createRng(42);
   const raws = [];
   for (let i = 0; i < count; i++) {
-    const raw: { sensor: number; value: number; at: number; unit?: string; flag?: boolean; note?: string } = { sensor: next(1_000), value: next(10_000), at: i };
+    const raw: { sensor: number; value: number; at: number; unit?: string; flag?: boolean; note?: string } = {
+      sensor: next(1_000),
+      value: next(10_000),
+      at: i,
+    };
     if (next(2) === 0) raw.unit = 'C';
     if (next(3) === 0) raw.flag = true;
     if (next(5) === 0) raw.note = 'x';

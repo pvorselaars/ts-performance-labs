@@ -8,7 +8,9 @@ let requestsServed = 0;
 /** The price service: one small JSON answer per request (an HTTP/2 server, in this process). */
 async function startServer(): Promise<{ url: string; close: () => Promise<void> }> {
   const server = createServer();
-  server.on('session', () => { sessions++; });
+  server.on('session', () => {
+    sessions++;
+  });
   server.on('stream', (stream, headers) => {
     requestsServed++;
     const id = Number(String(headers[':path']).split('/').pop());
@@ -18,7 +20,10 @@ async function startServer(): Promise<{ url: string; close: () => Promise<void> 
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   return {
     url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
-    close: () => new Promise<void>((resolve) => { server.close(() => resolve()); }),
+    close: () =>
+      new Promise<void>((resolve) => {
+        server.close(() => resolve());
+      }),
   };
 }
 
@@ -28,7 +33,9 @@ function get(session: ClientHttp2Session, path: string): Promise<string> {
     const req = session.request({ ':path': path });
     let body = '';
     req.setEncoding('utf8');
-    req.on('data', (chunk: string) => { body += chunk; });
+    req.on('data', (chunk: string) => {
+      body += chunk;
+    });
     req.on('end', () => resolve(body));
     req.on('error', reject);
     req.end();
@@ -38,22 +45,30 @@ function get(session: ClientHttp2Session, path: string): Promise<string> {
 /** The client of the service: fetches the price of one item. */
 async function fetchPrice(url: string, id: number): Promise<string> {
   const session = connect(url);
-  try { return await get(session, `/price/${id}`); }
-  finally { session.close(); }
+  try {
+    return await get(session, `/price/${id}`);
+  } finally {
+    session.close();
+  }
 }
 
 // A basket page asks for the price of 150 items, ten at a time.
 export async function workload(): Promise<number> {
-  sessions = 0; requestsServed = 0;
+  sessions = 0;
+  requestsServed = 0;
   const server = await startServer();
   try {
     const bodies: string[] = [];
     for (let first = 0; first < 150; first += 10) {
-      bodies.push(...await Promise.all(Array.from({ length: 10 }, (_, i) => fetchPrice(server.url, first + i))));
+      bodies.push(...(await Promise.all(Array.from({ length: 10 }, (_, i) => fetchPrice(server.url, first + i)))));
     }
     return hash32(bodies.join('|')) >>> 0;
-  } finally { await server.close(); }
+  } finally {
+    await server.close();
+  }
 }
 
 /** Exact counters for `maxMetrics`. */
-export function counts(): Record<string, number> { return { sessions, requestsServed }; }
+export function counts(): Record<string, number> {
+  return { sessions, requestsServed };
+}

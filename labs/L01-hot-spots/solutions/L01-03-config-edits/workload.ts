@@ -1,9 +1,26 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Limits { a: number; b: number; c: number }
-export interface Section { id: number; name: string; enabled: boolean; labels: string[]; limits: Limits }
-export interface Config { version: number; sections: Section[] }
-export interface Edit { section: number; field: keyof Limits; value: number }
+export interface Limits {
+  a: number;
+  b: number;
+  c: number;
+}
+export interface Section {
+  id: number;
+  name: string;
+  enabled: boolean;
+  labels: string[];
+  limits: Limits;
+}
+export interface Config {
+  version: number;
+  sections: Section[];
+}
+export interface Edit {
+  section: number;
+  field: keyof Limits;
+  value: number;
+}
 
 // Copies only the path that changes and shares everything else with the old config, so "did anything change?"
 // is a single comparison against the old value instead of a comparison of two whole documents.
@@ -47,6 +64,7 @@ export function workload(): number {
     if (result.changed) changes++;
   }
   let checksum = 0;
-  for (const s of config.sections) checksum = (checksum * 31 + s.limits.a * 25 + s.limits.b * 5 + s.limits.c) % 1_000_000_007;
+  for (const s of config.sections)
+    checksum = (checksum * 31 + s.limits.a * 25 + s.limits.b * 5 + s.limits.c) % 1_000_000_007;
   return checksum * 1_000_003 + changes;
 }

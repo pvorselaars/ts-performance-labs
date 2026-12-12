@@ -7,7 +7,10 @@ const PerRow = 4;
 function createCards(parent: HTMLElement): HTMLElement[] {
   const cards: HTMLElement[] = [];
   let seed = 42;
-  const next = (n: number) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
+  const next = (n: number) => {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+    return (seed >>> 8) % n;
+  };
   for (let i = 0; i < Cards; i++) {
     const card = document.createElement('div');
     card.className = 'card';
@@ -29,7 +32,9 @@ function equaliseHeights(cards: HTMLElement[]): void {
   for (let first = 0; first < cards.length; first += PerRow) {
     const row = cards.slice(first, first + PerRow);
     let tallest = 0;
-    for (const card of row) { tallest = Math.max(tallest, card.offsetHeight);  }
+    for (const card of row) {
+      tallest = Math.max(tallest, card.offsetHeight);
+    }
     for (const card of row) card.style.minHeight = `${tallest}px`;
   }
 }
@@ -46,4 +51,3 @@ export function workload(): number {
   grid.remove();
   return checksum;
 }
-

@@ -7,7 +7,10 @@ const PerRow = 4;
 function createCards(parent: HTMLElement): HTMLElement[] {
   const cards: HTMLElement[] = [];
   let seed = 42;
-  const next = (n: number) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
+  const next = (n: number) => {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+    return (seed >>> 8) % n;
+  };
   for (let i = 0; i < Cards; i++) {
     const card = document.createElement('div');
     card.className = 'card';
@@ -47,4 +50,3 @@ export function workload(): number {
   grid.remove();
   return checksum;
 }
-

@@ -2,11 +2,21 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { createRng, hash32 } from '../../../../src/harness-node/lab.ts';
 import { withApp } from '../../../../labs-angular/src/boot.ts';
 
-interface Gauge { id: number; label: string; value: number; limit: number }
+interface Gauge {
+  id: number;
+  label: string;
+  value: number;
+  limit: number;
+}
 
 function createGauges(count: number): Gauge[] {
   const next = createRng(42);
-  return Array.from({ length: count }, (_, i) => ({ id: i + 1, label: `Sensor ${next(900) + 100}`, value: next(1_000), limit: 300 + next(700) }));
+  return Array.from({ length: count }, (_, i) => ({
+    id: i + 1,
+    label: `Sensor ${next(900) + 100}`,
+    value: next(1_000),
+    limit: 300 + next(700),
+  }));
 }
 
 let describeCalls = 0;
@@ -23,7 +33,9 @@ function describeGauge(g: Gauge): string {
 })
 class GaugeComponent {
   @Input({ required: true }) gauge!: Gauge;
-  text(): string { return describeGauge(this.gauge); }
+  text(): string {
+    return describeGauge(this.gauge);
+  }
 }
 
 @Component({
@@ -62,4 +74,6 @@ export async function workload(): Promise<number> {
 }
 
 /** Exact counters for `maxMetrics`. */
-export function counts(): Record<string, number> { return { describeCalls }; }
+export function counts(): Record<string, number> {
+  return { describeCalls };
+}

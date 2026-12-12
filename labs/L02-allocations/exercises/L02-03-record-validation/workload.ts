@@ -1,6 +1,12 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Rec { id: number; name: string; age: number; email: string; score: number }
+export interface Rec {
+  id: number;
+  name: string;
+  age: number;
+  email: string;
+  score: number;
+}
 
 // Returns how many of the rules the record fails.
 export function failures(rec: Rec): number {

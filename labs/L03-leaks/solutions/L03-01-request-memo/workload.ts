@@ -1,7 +1,15 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Request { id: number; userId: number; path: string }
-export interface Summary { userId: number; path: string; trace: number[] }
+export interface Request {
+  id: number;
+  userId: number;
+  path: string;
+}
+export interface Summary {
+  userId: number;
+  path: string;
+  trace: number[];
+}
 
 // The logger and the handler both need the summary of a request, so it is worked out once and remembered. A WeakMap
 // lets a summary go as soon as its request does.

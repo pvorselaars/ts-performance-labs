@@ -1,7 +1,13 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Request { id: number; user: number }
-export interface Session { id: number; close(): void }
+export interface Request {
+  id: number;
+  user: number;
+}
+export interface Session {
+  id: number;
+  close(): void;
+}
 
 // ---- Per-request summary, shared by the logger and the handler, so it is worked out once and remembered.
 const memo = new Map<Request, number[]>();

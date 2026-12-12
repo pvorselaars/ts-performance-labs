@@ -1,6 +1,12 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Product { id: number; name: string; priceCents: number; discountPct: number; shippingCents: number }
+export interface Product {
+  id: number;
+  name: string;
+  priceCents: number;
+  discountPct: number;
+  shippingCents: number;
+}
 
 // What the customer pays: discounted price plus shipping, rounded to whole cents.
 function landedCostCents(p: Product): number {
@@ -13,9 +19,7 @@ const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
 // Cheapest first; ties broken by name, then id.
 export function sortByLandedCost(products: Product[]): Product[] {
-  return [...products].sort(
-    (a, b) => landedCostCents(a) - landedCostCents(b) || cmp(a.name, b.name) || a.id - b.id,
-  );
+  return [...products].sort((a, b) => landedCostCents(a) - landedCostCents(b) || cmp(a.name, b.name) || a.id - b.id);
 }
 
 function createProducts(count: number): Product[] {

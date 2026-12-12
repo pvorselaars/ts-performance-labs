@@ -6,9 +6,19 @@ import { Subject } from 'rxjs';
 import { createRng, hash32 } from '../../../../src/harness-node/lab.ts';
 import { fakeServer } from '../../../../labs-angular/src/fake-http.ts';
 
-interface Order { id: number; productId: number; qty: number }
-interface Product { id: number; name: string }
-interface FeedEvent { orderId: number; qty: number }
+interface Order {
+  id: number;
+  productId: number;
+  qty: number;
+}
+interface Product {
+  id: number;
+  name: string;
+}
+interface FeedEvent {
+  orderId: number;
+  qty: number;
+}
 
 let backendRequests = 0;
 let openCalls = 0;
@@ -37,7 +47,11 @@ class ProductName {
   @Input({ required: true }) id!: number;
   name = '...';
   private http = inject(HttpClient);
-  ngOnInit(): void { this.http.get<Product>(`/api/products/${this.id}`).subscribe((p) => { this.name = p.name; }); }
+  ngOnInit(): void {
+    this.http.get<Product>(`/api/products/${this.id}`).subscribe((p) => {
+      this.name = p.name;
+    });
+  }
 }
 
 @Component({
@@ -66,8 +80,10 @@ class OrderWall {
   }
 
   /** Orders that still have something to ship. */
-  get open(): Order[] { openCalls++; return this.orders.filter((o) => o.qty > 0); }
-
+  get open(): Order[] {
+    openCalls++;
+    return this.orders.filter((o) => o.qty > 0);
+  }
 }
 
 @Component({
@@ -76,27 +92,48 @@ class OrderWall {
   imports: [OrderWall],
   template: `@if (showWall) { <app-wall /> }`,
 })
-class Shell { showWall = false; }
+class Shell {
+  showWall = false;
+}
 
 const settle = () => new Promise<void>((r) => setTimeout(r, 6));
 
 // A manager opens the wall, watches ten updates, and leaves for another page. Six times.
 export async function workload(): Promise<number> {
-  backendRequests = 0; openCalls = 0; handledEvents = 0; feed = new Subject<FeedEvent>();
-  return withApp(Shell, 'app-shell', async (app, doc) => {
-    const shell = app.components[0]!.instance as Shell;
-    let checksum = 0;
-    for (let visit = 0; visit < 6; visit++) {
-      shell.showWall = true; app.tick(); await settle(); app.tick();
-      for (let k = 0; k < 10; k++) { feed.next({ orderId: 1 + ((visit * 3 + k) % 12), qty: (visit + k) % 7 }); app.tick(); await settle(); app.tick(); }
-      checksum = (checksum * 31 + (hash32(doc.body.textContent ?? '') >>> 0)) % 1_000_000_007;
-      shell.showWall = false; app.tick();
-    }
-    // The feed carries on after the manager has left.
-    for (let k = 0; k < 10; k++) feed.next({ orderId: 1 + k, qty: 3 });
-    return checksum;
-  }, [provideHttpClient(), server]);
+  backendRequests = 0;
+  openCalls = 0;
+  handledEvents = 0;
+  feed = new Subject<FeedEvent>();
+  return withApp(
+    Shell,
+    'app-shell',
+    async (app, doc) => {
+      const shell = app.components[0]!.instance as Shell;
+      let checksum = 0;
+      for (let visit = 0; visit < 6; visit++) {
+        shell.showWall = true;
+        app.tick();
+        await settle();
+        app.tick();
+        for (let k = 0; k < 10; k++) {
+          feed.next({ orderId: 1 + ((visit * 3 + k) % 12), qty: (visit + k) % 7 });
+          app.tick();
+          await settle();
+          app.tick();
+        }
+        checksum = (checksum * 31 + (hash32(doc.body.textContent ?? '') >>> 0)) % 1_000_000_007;
+        shell.showWall = false;
+        app.tick();
+      }
+      // The feed carries on after the manager has left.
+      for (let k = 0; k < 10; k++) feed.next({ orderId: 1 + k, qty: 3 });
+      return checksum;
+    },
+    [provideHttpClient(), server],
+  );
 }
 
 /** Exact counters for `maxMetrics`. */
-export function counts(): Record<string, number> { return { backendRequests, openCalls, handledEvents, liveSubscribers: feed.observed ? feed.observers.length : 0 }; }
+export function counts(): Record<string, number> {
+  return { backendRequests, openCalls, handledEvents, liveSubscribers: feed.observed ? feed.observers.length : 0 };
+}

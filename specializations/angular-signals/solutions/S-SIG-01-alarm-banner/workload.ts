@@ -2,7 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, effect, Input, signal } f
 import { hash32 } from '../../../../src/harness-node/lab.ts';
 import { withApp } from '../../../../labs-angular/src/boot.ts';
 
-interface Reading { id: number; value: number; limit: number }
+interface Reading {
+  id: number;
+  value: number;
+  limit: number;
+}
 
 let bannerFormats = 0;
 let notifications = 0;
@@ -12,7 +16,7 @@ function readingAt(id: number, t: number): Reading {
   const limit = 500;
   const base = 100 + ((id * 37) % 300);
   const high = (id === 3 && t >= 20 && t < 35) || (id === 77 && t >= 20 && t < 35) || (id === 150 && t >= 45);
-  return { id, limit, value: high ? 600 + (t % 5) : base + ((t * (id % 7 + 1)) % 50) };
+  return { id, limit, value: high ? 600 + (t % 5) : base + ((t * ((id % 7) + 1)) % 50) };
 }
 const readingsAt = (t: number): Reading[] => Array.from({ length: 200 }, (_, id) => readingAt(id, t));
 
@@ -47,28 +51,42 @@ class BoardComponent {
   readonly readings = signal<Reading[]>(readingsAt(0));
 
   /** Ids of the sensors over their limit. */
-  readonly alarms = computed(() => this.readings().filter((r) => r.value > r.limit).map((r) => r.id), { equal: sameIds });
+  readonly alarms = computed(
+    () =>
+      this.readings()
+        .filter((r) => r.value > r.limit)
+        .map((r) => r.id),
+    { equal: sameIds },
+  );
 
   constructor() {
     // Tell the pager service about the alarms that are active.
-    effect(() => { const ids = this.alarms(); notifications += ids.length > 0 ? 1 : 0; });
+    effect(() => {
+      const ids = this.alarms();
+      notifications += ids.length > 0 ? 1 : 0;
+    });
   }
 }
 
 // The board runs for 60 seconds: every second all 200 sensors report.
 export async function workload(): Promise<number> {
-  bannerFormats = 0; notifications = 0;
+  bannerFormats = 0;
+  notifications = 0;
   return withApp(BoardComponent, 'app-board', (app, doc) => {
     const board = app.components[0]!.instance as BoardComponent;
     app.tick();
     let checksum = 0;
     for (let t = 1; t <= 60; t++) {
-      board.seconds.set(t); board.readings.set(readingsAt(t)); app.tick();
-      checksum = (checksum * 31 + (hash32(doc.body.textContent ?? '') >>> 0)) % 1_000_000_007;   // what is on screen, every second
+      board.seconds.set(t);
+      board.readings.set(readingsAt(t));
+      app.tick();
+      checksum = (checksum * 31 + (hash32(doc.body.textContent ?? '') >>> 0)) % 1_000_000_007; // what is on screen, every second
     }
     return checksum;
   });
 }
 
 /** Exact counters for `maxMetrics`. */
-export function counts(): Record<string, number> { return { bannerFormats, notifications }; }
+export function counts(): Record<string, number> {
+  return { bannerFormats, notifications };
+}

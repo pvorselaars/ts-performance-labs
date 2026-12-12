@@ -1,6 +1,14 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Event { id: number; host: string; level: number; ms: number; token: string; agent: string; trace: string }
+export interface Event {
+  id: number;
+  host: string;
+  level: number;
+  ms: number;
+  token: string;
+  agent: string;
+  trace: string;
+}
 
 const Levels = ['debug', 'info', 'warn', 'error'];
 
@@ -8,7 +16,15 @@ function createEvents(count: number): Event[] {
   const next = createRng(42);
   const events: Event[] = [];
   for (let i = 0; i < count; i++) {
-    events.push({ id: i + 1, host: `host-${next(40)}`, level: next(4), ms: next(5_000), token: `tok-${next(1_000_000)}`, agent: `agent/${next(30)}`, trace: `t${next(1_000_000)}` });
+    events.push({
+      id: i + 1,
+      host: `host-${next(40)}`,
+      level: next(4),
+      ms: next(5_000),
+      token: `tok-${next(1_000_000)}`,
+      agent: `agent/${next(30)}`,
+      trace: `t${next(1_000_000)}`,
+    });
   }
   return events;
 }
@@ -29,7 +45,8 @@ export function workload(): number {
   while (head < incoming.length) {
     const e = scrub(incoming[head++]);
     const line = formatLine(e);
-    for (let k = 0; k < 6; k++) checksum = (checksum * 31 + e.ms + e.level + e.host.length + e.trace.length + line.length) % 1_000_000_007;
+    for (let k = 0; k < 6; k++)
+      checksum = (checksum * 31 + e.ms + e.level + e.host.length + e.trace.length + line.length) % 1_000_000_007;
   }
   return checksum;
 }

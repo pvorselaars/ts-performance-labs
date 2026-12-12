@@ -1,9 +1,26 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Limits { a: number; b: number; c: number }
-export interface Section { id: number; name: string; enabled: boolean; labels: string[]; limits: Limits }
-export interface Config { version: number; sections: Section[] }
-export interface Edit { section: number; field: keyof Limits; value: number }
+export interface Limits {
+  a: number;
+  b: number;
+  c: number;
+}
+export interface Section {
+  id: number;
+  name: string;
+  enabled: boolean;
+  labels: string[];
+  limits: Limits;
+}
+export interface Config {
+  version: number;
+  sections: Section[];
+}
+export interface Edit {
+  section: number;
+  field: keyof Limits;
+  value: number;
+}
 
 // Applies one edit without touching the input, and reports whether the edit changed anything.
 export function applyEdit(config: Config, edit: Edit): { config: Config; changed: boolean } {
@@ -45,6 +62,7 @@ export function workload(): number {
     if (result.changed) changes++;
   }
   let checksum = 0;
-  for (const s of config.sections) checksum = (checksum * 31 + s.limits.a * 25 + s.limits.b * 5 + s.limits.c) % 1_000_000_007;
+  for (const s of config.sections)
+    checksum = (checksum * 31 + s.limits.a * 25 + s.limits.b * 5 + s.limits.c) % 1_000_000_007;
   return checksum * 1_000_003 + changes;
 }

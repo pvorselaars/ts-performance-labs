@@ -1,8 +1,17 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Product { id: number; name: string; category: number; rank: number }
-export interface Page { userId: number; fragments: Record<string, unknown>; products: (Product & { priceCents: number })[] }
+export interface Product {
+  id: number;
+  name: string;
+  category: number;
+  rank: number;
+}
+export interface Page {
+  userId: number;
+  fragments: Record<string, unknown>;
+  products: (Product & { priceCents: number })[];
+}
 
 // ---- A stand-in network and shop server. Every request costs a round trip plus the time to carry its body; like HTTP/1.1
 // in a browser, at most 6 requests are in flight at once. Do not change this part; use any call in `api`.
@@ -28,18 +37,38 @@ async function request(produce: () => string): Promise<string> {
 function createProducts(count: number): Product[] {
   const next = createRng(42);
   const products: Product[] = [];
-  for (let i = 0; i < count; i++) products.push({ id: i + 1, name: `Product ${next(100_000)} with a reasonably descriptive name`, category: next(4), rank: next(1_000_000) });
+  for (let i = 0; i < count; i++)
+    products.push({
+      id: i + 1,
+      name: `Product ${next(100_000)} with a reasonably descriptive name`,
+      category: next(4),
+      rank: next(1_000_000),
+    });
   return products;
 }
 const PRODUCTS = createProducts(48_000);
 const priceOf = (id: number) => 199 + ((id * 7919) % 50_000);
 
-export const FragmentNames = ['user', 'cart', 'promo', 'wishlist', 'banners', 'alerts', 'locale', 'settings', 'recent', 'tips', 'footer', 'ads'];
+export const FragmentNames = [
+  'user',
+  'cart',
+  'promo',
+  'wishlist',
+  'banners',
+  'alerts',
+  'locale',
+  'settings',
+  'recent',
+  'tips',
+  'footer',
+  'ads',
+];
 
 export const api = {
   getSession: () => request(() => JSON.stringify({ userId: 7 })),
   /** A small independent part of the page: needs only the user id. */
-  getFragment: (name: string, userId: number) => request(() => JSON.stringify({ name, userId, items: name.length * 3 })),
+  getFragment: (name: string, userId: number) =>
+    request(() => JSON.stringify({ name, userId, items: name.length * 3 })),
   /** Products of a category, best-ranked first. Without `limit` it returns every product in the category. */
   getCatalog: (category: number, limit?: number) =>
     request(() => {

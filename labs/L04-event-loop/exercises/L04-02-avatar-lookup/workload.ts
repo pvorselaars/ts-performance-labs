@@ -1,6 +1,9 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 
-export interface Avatar { userId: number; bytes: number }
+export interface Avatar {
+  userId: number;
+  bytes: number;
+}
 
 // A stand-in for the avatar service: every call takes about 5 ms, and it turns away callers once 8 requests are already in flight.
 const LatencyMs = 5;

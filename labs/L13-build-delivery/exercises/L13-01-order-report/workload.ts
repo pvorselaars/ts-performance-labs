@@ -1,12 +1,23 @@
 // The entry point of the app. The build measures what it takes to ship this file; `run()` is what the app does.
 import _ from 'lodash';
 
-interface Order { customer: string; cents: number; day: number }
+interface Order {
+  customer: string;
+  cents: number;
+  day: number;
+}
 
 function createOrders(count: number): Order[] {
   let seed = 42;
-  const next = (n: number) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return (seed >>> 8) % n; };
-  return Array.from({ length: count }, () => ({ customer: `customer-${next(60)}`, cents: 500 + next(50_000), day: next(30) }));
+  const next = (n: number) => {
+    seed = (Math.imul(seed, 1103515245) + 12345) >>> 0;
+    return (seed >>> 8) % n;
+  };
+  return Array.from({ length: count }, () => ({
+    customer: `customer-${next(60)}`,
+    cents: 500 + next(50_000),
+    day: next(30),
+  }));
 }
 
 /** The report the dashboard shows: the five best customers by revenue, and the busiest day. */

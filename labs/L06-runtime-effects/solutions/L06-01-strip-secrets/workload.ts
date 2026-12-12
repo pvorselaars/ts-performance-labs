@@ -1,6 +1,14 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Account { id: number; password: string; notes: string; score: number; age: number; plan: number; password2?: string }
+export interface Account {
+  id: number;
+  password: string;
+  notes: string;
+  score: number;
+  age: number;
+  plan: number;
+  password2?: string;
+}
 export type PublicAccount = Omit<Account, 'password' | 'notes'>;
 
 // Builds the public view directly. Nothing is deleted, so the objects keep their fast layout.
@@ -11,7 +19,15 @@ export function toPublic(account: Account): PublicAccount {
 function createAccounts(count: number): Account[] {
   const next = createRng(42);
   const accounts: Account[] = [];
-  for (let i = 0; i < count; i++) accounts.push({ id: i, password: `pw${next(1_000_000)}`, notes: 'n', score: next(100), age: next(80), plan: next(3) });
+  for (let i = 0; i < count; i++)
+    accounts.push({
+      id: i,
+      password: `pw${next(1_000_000)}`,
+      notes: 'n',
+      score: next(100),
+      age: next(80),
+      plan: next(3),
+    });
   return accounts;
 }
 

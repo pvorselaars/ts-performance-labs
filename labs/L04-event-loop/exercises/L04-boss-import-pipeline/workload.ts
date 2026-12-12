@@ -1,8 +1,15 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Row { id: number; account: string; cents: number }
-export interface Account { id: string; discountPct: number }
+export interface Row {
+  id: number;
+  account: string;
+  cents: number;
+}
+export interface Account {
+  id: string;
+  discountPct: number;
+}
 
 // ---- The account service (a stand-in; not yours to change). About 4 ms per call; it turns callers away once 8 are in flight.
 const LatencyMs = 4;
@@ -13,7 +20,7 @@ export async function fetchAccount(id: string): Promise<Account> {
   inFlight++;
   try {
     await sleep(LatencyMs);
-    return { id, discountPct: id.length * 3 % 20 };
+    return { id, discountPct: (id.length * 3) % 20 };
   } finally {
     inFlight--;
   }
@@ -23,7 +30,8 @@ export async function fetchAccount(id: string): Promise<Account> {
 function createUpload(lines: number): string {
   const next = createRng(42);
   const out: string[] = [];
-  for (let i = 0; i < lines; i++) out.push(JSON.stringify({ id: i + 1, account: `acct-${next(160)}`, cents: next(100_000) }));
+  for (let i = 0; i < lines; i++)
+    out.push(JSON.stringify({ id: i + 1, account: `acct-${next(160)}`, cents: next(100_000) }));
   return out.join('\n');
 }
 const UPLOAD = createUpload(120_000);
@@ -49,7 +57,8 @@ async function applyRule(row: Row, account: Account): Promise<number> {
 
 export async function drain(rows: Row[], accounts: Map<string, Account>): Promise<number> {
   let checksum = 0;
-  for (const row of rows) checksum = (checksum * 31 + (await applyRule(row, accounts.get(row.account)!))) % 1_000_000_007;
+  for (const row of rows)
+    checksum = (checksum * 31 + (await applyRule(row, accounts.get(row.account)!))) % 1_000_000_007;
   return checksum;
 }
 

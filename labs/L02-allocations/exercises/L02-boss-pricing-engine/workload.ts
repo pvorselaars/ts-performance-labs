@@ -1,16 +1,40 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
 export interface RawLine {
-  feed: number; sku: number; qty: number; unitCents: number;
-  discountPct?: number; promo?: string; gift?: boolean; region?: string; channel?: string; coupon?: number; note?: string;
+  feed: number;
+  sku: number;
+  qty: number;
+  unitCents: number;
+  discountPct?: number;
+  promo?: string;
+  gift?: boolean;
+  region?: string;
+  channel?: string;
+  coupon?: number;
+  note?: string;
 }
 export interface Line {
-  sku: number; qty: number; unitCents: number;
-  discountPct?: number; promo?: string; gift?: boolean; region?: string; channel?: string; coupon?: number; note?: string;
+  sku: number;
+  qty: number;
+  unitCents: number;
+  discountPct?: number;
+  promo?: string;
+  gift?: boolean;
+  region?: string;
+  channel?: string;
+  coupon?: number;
+  note?: string;
 }
 
 // Lines arrive from six order feeds that fill in whichever optional fields they have, each in its own order.
-const FeedOrders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+const FeedOrders = [
+  [0, 1, 2],
+  [0, 2, 1],
+  [1, 0, 2],
+  [1, 2, 0],
+  [2, 0, 1],
+  [2, 1, 0],
+];
 
 export function parseLine(raw: RawLine): Line {
   const line = { sku: raw.sku, qty: raw.qty, unitCents: raw.unitCents } as Line;

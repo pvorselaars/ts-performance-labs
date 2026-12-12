@@ -7,7 +7,7 @@ import { createRng, hash32 } from '../../../../src/harness-node/lab.ts';
 let autosaves = 0;
 let recalculations = 0;
 
-const rateFor = (guests: number): number => 8_000 + Math.max(0, guests - 2) * 1_500;   // cents per night
+const rateFor = (guests: number): number => 8_000 + Math.max(0, guests - 2) * 1_500; // cents per night
 const nightsBetween = (start: number, end: number): number => Math.max(0, end - start);
 
 @Component({
@@ -24,8 +24,12 @@ const nightsBetween = (start: number, end: number): number => Math.max(0, end - 
 })
 class Booking {
   readonly form = new FormGroup({
-    start: new FormControl(1), end: new FormControl(3), guests: new FormControl(2),
-    nights: new FormControl(2), rate: new FormControl(rateFor(2)), total: new FormControl(2 * rateFor(2)),
+    start: new FormControl(1),
+    end: new FormControl(3),
+    guests: new FormControl(2),
+    nights: new FormControl(2),
+    rate: new FormControl(rateFor(2)),
+    total: new FormControl(2 * rateFor(2)),
   });
   saved = '';
 
@@ -43,13 +47,17 @@ class Booking {
       });
     }
     // The draft is saved whenever the form changes.
-    this.form.valueChanges.subscribe((v) => { autosaves++; this.saved = JSON.stringify(v); });
+    this.form.valueChanges.subscribe((v) => {
+      autosaves++;
+      this.saved = JSON.stringify(v);
+    });
   }
 }
 
 // A guest plays with the booking form: 80 edits to the start date, the end date and the number of guests.
 export async function workload(): Promise<number> {
-  autosaves = 0; recalculations = 0;
+  autosaves = 0;
+  recalculations = 0;
   const next = createRng(42);
   return withApp(Booking, 'app-booking', (app, doc) => {
     const page = app.components[0]!.instance as Booking;
@@ -59,11 +67,15 @@ export async function workload(): Promise<number> {
       const field = (['start', 'end', 'guests'] as const)[next(3)]!;
       page.form.controls[field].setValue(field === 'guests' ? 1 + next(6) : 1 + next(14));
       app.tick();
-      checksum = (checksum * 31 + (hash32((doc.querySelector('.summary')?.textContent ?? '') + page.saved) >>> 0)) % 1_000_000_007;
+      checksum =
+        (checksum * 31 + (hash32((doc.querySelector('.summary')?.textContent ?? '') + page.saved) >>> 0)) %
+        1_000_000_007;
     }
     return checksum;
   });
 }
 
 /** Exact counters for `maxMetrics`. */
-export function counts(): Record<string, number> { return { autosaves, recalculations }; }
+export function counts(): Record<string, number> {
+  return { autosaves, recalculations };
+}

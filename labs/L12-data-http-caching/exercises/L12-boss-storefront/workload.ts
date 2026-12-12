@@ -1,34 +1,62 @@
 // boot.ts must come first: it loads the JIT compiler, which @angular/common needs when it is imported.
 import { withApp } from '../../../../labs-angular/src/boot.ts';
-import { HttpClient, HttpResponse, provideHttpClient, withInterceptors, type HttpInterceptorFn } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpResponse,
+  provideHttpClient,
+  withInterceptors,
+  type HttpInterceptorFn,
+} from '@angular/common/http';
 import { Component } from '@angular/core';
 import { firstValueFrom, tap } from 'rxjs';
 import { createRng, hash32 } from '../../../../src/harness-node/lab.ts';
 import { fakeServer, type Reply } from '../../../../labs-angular/src/fake-http.ts';
 
-interface Item { id: number; name: string; cents: number; tags: string[] }
-interface Detail { id: number; title: string; description: string; stock: number[] }
+interface Item {
+  id: number;
+  name: string;
+  cents: number;
+  tags: string[];
+}
+interface Detail {
+  id: number;
+  title: string;
+  description: string;
+  stock: number[];
+}
 
 let backendRequests = 0;
 let bytesTransferred = 0;
 let receipts = 0;
 let catalogVersion = 1;
-let now = 0;   // seconds on the page's clock: the app and its caches read it from here, so a run is exactly repeatable
+let now = 0; // seconds on the page's clock: the app and its caches read it from here, so a run is exactly repeatable
 
 function catalogBody(version: number): Item[] {
   const next = createRng(version);
-  return Array.from({ length: 600 }, (_, i) => ({ id: i + 1, name: `Product ${next(100_000)} (long descriptive name)`, cents: 100 + next(90_000), tags: [`t${next(20)}`, `t${next(20)}`] }));
+  return Array.from({ length: 600 }, (_, i) => ({
+    id: i + 1,
+    name: `Product ${next(100_000)} (long descriptive name)`,
+    cents: 100 + next(90_000),
+    tags: [`t${next(20)}`, `t${next(20)}`],
+  }));
 }
 
 /** The API (a stand-in). It sends an ETag with the catalog and answers 304 with no body when the client already has that version. */
 const server = fakeServer((req): Reply => {
   backendRequests++;
-  const send = (body: unknown, headers: Record<string, string> = {}): Reply => { bytesTransferred += JSON.stringify(body).length; return { body, headers }; };
-  if (req.method === 'POST') return { body: { receipt: ++receipts } };   // every view event gets its own receipt
+  const send = (body: unknown, headers: Record<string, string> = {}): Reply => {
+    bytesTransferred += JSON.stringify(body).length;
+    return { body, headers };
+  };
+  if (req.method === 'POST') return { body: { receipt: ++receipts } }; // every view event gets its own receipt
   if (req.url === '/api/user') return send({ id: 7, name: 'Ada', plan: 'pro' });
   if (req.url === '/api/settings') return send({ theme: 'dark', pageSize: 25 });
   if (req.url === '/api/flags') return send({ beta: true, newCheckout: false });
-  if (req.url === '/api/config') return send({ currency: 'EUR', locale: 'nl-NL', supportEmail: 'help@example.test' }, { 'Cache-Control': 'max-age=300' });
+  if (req.url === '/api/config')
+    return send(
+      { currency: 'EUR', locale: 'nl-NL', supportEmail: 'help@example.test' },
+      { 'Cache-Control': 'max-age=300' },
+    );
   if (req.url === '/api/catalog') {
     const etag = `"v${catalogVersion}"`;
     if (req.headers.get('If-None-Match') === etag) return { status: 304, headers: { ETag: etag } };
@@ -36,33 +64,52 @@ const server = fakeServer((req): Reply => {
   }
   const id = Number(req.url.split('/').pop());
   const next = createRng(id);
-  return send({ id, title: `Item ${next(10_000)}`, description: 'x'.repeat(1_500 + next(300)), stock: Array.from({ length: 20 }, () => next(100)) });
+  return send({
+    id,
+    title: `Item ${next(10_000)}`,
+    description: 'x'.repeat(1_500 + next(300)),
+    stock: Array.from({ length: 20 }, () => next(100)),
+  });
 });
 
 // ---- The company's audit policy, as shipped with the app: a JSON document.
 const POLICY_JSON = JSON.stringify({
   version: 7,
   audit: { enabled: true, logBodies: false, redact: ['password', 'token'] },
-  rules: Array.from({ length: 400 }, (_, i) => ({ id: i, match: `/api/items/${i}*`, level: i % 3, owner: `team-${i % 17}`, note: 'reviewed by security '.repeat(3) })),
+  rules: Array.from({ length: 400 }, (_, i) => ({
+    id: i,
+    match: `/api/items/${i}*`,
+    level: i % 3,
+    owner: `team-${i % 17}`,
+    note: 'reviewed by security '.repeat(3),
+  })),
 });
 
 let policyParses = 0;
 let bodySerializations = 0;
-const parsePolicy = () => { policyParses++; return JSON.parse(POLICY_JSON) as { audit: { enabled: boolean; logBodies: boolean } }; };
-const sizeOf = (body: unknown) => { bodySerializations++; return JSON.stringify(body).length; };
+const parsePolicy = () => {
+  policyParses++;
+  return JSON.parse(POLICY_JSON) as { audit: { enabled: boolean; logBodies: boolean } };
+};
+const sizeOf = (body: unknown) => {
+  bodySerializations++;
+  return JSON.stringify(body).length;
+};
 
 // ---- The audit interceptor: every request is checked against the policy, and every response is recorded.
 const auditTrail: { url: string; bytes: number }[] = [];
 const audit: HttpInterceptorFn = (req, next) => {
   const policy = parsePolicy();
   if (!policy.audit.enabled) return next(req);
-  return next(req).pipe(tap((event) => {
-    if (!(event instanceof HttpResponse)) return;
-    const copy = structuredClone(event.body);                       // an untouched copy for the auditors
-    const bytes = sizeOf(copy);
-    if (policy.audit.logBodies) console.log(req.url, copy);         // switched off in production
-    auditTrail.push({ url: req.url, bytes });
-  }));
+  return next(req).pipe(
+    tap((event) => {
+      if (!(event instanceof HttpResponse)) return;
+      const copy = structuredClone(event.body); // an untouched copy for the auditors
+      const bytes = sizeOf(copy);
+      if (policy.audit.logBodies) console.log(req.url, copy); // switched off in production
+      auditTrail.push({ url: req.url, bytes });
+    }),
+  );
 };
 
 // ---- The app's other interceptors. (None at the moment.)
@@ -86,26 +133,48 @@ class Root {}
 // details. The catalog changes after the third page. This is the server side of a rendered page: a Node process has no
 // browser cache in front of it.
 export async function workload(): Promise<number> {
-  backendRequests = 0; bytesTransferred = 0; receipts = 0; catalogVersion = 1; now = 0; policyParses = 0; bodySerializations = 0; auditTrail.length = 0;
-  return withApp(Root, 'app-root', async (app) => {
-    const http = app.injector.get(HttpClient);
-    let checksum = 0;
-    for (let page = 1; page <= 6; page++) {
-      now = (page - 1) * 60;
-      if (page === 4) catalogVersion = 2;
-      const [widgets, catalog, config, details] = await Promise.all([
-        Promise.all(['header', 'cart', 'recommendations', 'footer'].map((w) => loadWidget(http, w))),
-        firstValueFrom(http.get<Item[]>('/api/catalog')),
-        firstValueFrom(http.get<{ currency: string }>('/api/config')),
-        Promise.all([1, 2, 3, 4, 5, 6].map((i) => firstValueFrom(http.get<Detail>(`/api/items/${i * 11}`)))),
-      ]);
-      for (const r of widgets) checksum = (checksum * 31 + (r >>> 0)) % 1_000_000_007;
-      checksum = (checksum * 31 + hash32(`${catalog.length}:${catalog[0]!.name}:${catalog[catalog.length - 1]!.cents}:${config.currency}`)) % 1_000_000_007;
-      for (const d of details) checksum = (checksum * 31 + d.id + d.stock[3]!) % 1_000_000_007;
-    }
-    return (checksum + auditTrail.length) % 1_000_000_007;
-  }, [provideHttpClient(withInterceptors(interceptors)), server]);
+  backendRequests = 0;
+  bytesTransferred = 0;
+  receipts = 0;
+  catalogVersion = 1;
+  now = 0;
+  policyParses = 0;
+  bodySerializations = 0;
+  auditTrail.length = 0;
+  return withApp(
+    Root,
+    'app-root',
+    async (app) => {
+      const http = app.injector.get(HttpClient);
+      let checksum = 0;
+      for (let page = 1; page <= 6; page++) {
+        now = (page - 1) * 60;
+        if (page === 4) catalogVersion = 2;
+        const [widgets, catalog, config, details] = await Promise.all([
+          Promise.all(['header', 'cart', 'recommendations', 'footer'].map((w) => loadWidget(http, w))),
+          firstValueFrom(http.get<Item[]>('/api/catalog')),
+          firstValueFrom(http.get<{ currency: string }>('/api/config')),
+          Promise.all([1, 2, 3, 4, 5, 6].map((i) => firstValueFrom(http.get<Detail>(`/api/items/${i * 11}`)))),
+        ]);
+        for (const r of widgets) checksum = (checksum * 31 + (r >>> 0)) % 1_000_000_007;
+        checksum =
+          (checksum * 31 +
+            hash32(`${catalog.length}:${catalog[0]!.name}:${catalog[catalog.length - 1]!.cents}:${config.currency}`)) %
+          1_000_000_007;
+        for (const d of details) checksum = (checksum * 31 + d.id + d.stock[3]!) % 1_000_000_007;
+      }
+      return (checksum + auditTrail.length) % 1_000_000_007;
+    },
+    [provideHttpClient(withInterceptors(interceptors)), server],
+  );
 }
 
 /** Exact counters for `maxMetrics`. */
-export function counts(): Record<string, number> { return { backendRequests, kilobytesTransferred: Math.round(bytesTransferred / 1024), policyParses, bodySerializations }; }
+export function counts(): Record<string, number> {
+  return {
+    backendRequests,
+    kilobytesTransferred: Math.round(bytesTransferred / 1024),
+    policyParses,
+    bodySerializations,
+  };
+}

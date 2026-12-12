@@ -2,7 +2,12 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { createRng, hash32 } from '../../../../src/harness-node/lab.ts';
 import { withApp } from '../../../../labs-angular/src/boot.ts';
 
-interface Message { id: number; author: string; text: string; sentAt: number }
+interface Message {
+  id: number;
+  author: string;
+  text: string;
+  sentAt: number;
+}
 
 let next = createRng(42);
 let nextId = 1;
@@ -38,21 +43,29 @@ class MessageComponent {
 class FeedComponent {
   messages: Message[] = [];
   /** New messages are shown first; the feed keeps the latest 200. */
-  push(m: Message): void { this.messages = [m, ...this.messages].slice(0, 200); }
+  push(m: Message): void {
+    this.messages = [m, ...this.messages].slice(0, 200);
+  }
 }
 
 // A chat feed on a support screen: 200 messages are on screen, then 60 more arrive one at a time.
 export async function workload(): Promise<number> {
-  nextId = 1; next = createRng(42);
+  nextId = 1;
+  next = createRng(42);
   renders = 0;
   return withApp(FeedComponent, 'app-feed', (app, doc) => {
     const feed = app.components[0]!.instance as FeedComponent;
     feed.messages = Array.from({ length: 200 }, createMessage).reverse();
     app.tick();
-    for (let i = 0; i < 60; i++) { feed.push(createMessage()); app.tick(); }
+    for (let i = 0; i < 60; i++) {
+      feed.push(createMessage());
+      app.tick();
+    }
     return hash32(doc.body.textContent ?? '') >>> 0;
   });
 }
 
 /** Exact counters for `maxMetrics`. */
-export function counts(): Record<string, number> { return { renders }; }
+export function counts(): Record<string, number> {
+  return { renders };
+}

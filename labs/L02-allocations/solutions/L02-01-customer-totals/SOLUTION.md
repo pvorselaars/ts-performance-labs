@@ -4,7 +4,7 @@
 Captured with `npm run lab -- profile L02-01 --seconds 4 --cpu-prof` and read from the raw `.cpuprofile` (Node 24.22, V8 13.6):
 
 - **Harness output:** about 69 ms and about 530 MB allocated, for a result of 300 numbers. Allocation is about 107 KB *per order*.
-- **Sampling:** 95% of self time is in one anonymous function, the reducer callback at `workload.ts:8`. `npm run lab -- lines` puts 95% of all samples on that single line. `totalsByCustomer` itself, `createOrders` and the checksum loop are noise. Another 3% is the garbage collector.
+- **Sampling:** 95% of self time is in one anonymous function, the reducer callback at `workload.ts:13`. `npm run lab -- lines` puts 95% of all samples on that single line. `totalsByCustomer` itself, `createOrders` and the checksum loop are noise. Another 3% is the garbage collector.
 - **GC:** `--trace-gc` shows about 48 scavenges per run and almost no mark-compacts. Each scavenge is cheap, but there are a lot of them, and nearly everything they look at is already dead.
 - **The numbers don't fit the output.** 300 totals is a few KB of live data; 530 MB went through the allocator to produce it.
 

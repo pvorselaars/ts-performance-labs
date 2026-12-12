@@ -1,6 +1,12 @@
 // boot.ts must come first: it loads the JIT compiler, which @angular/common needs when it is imported.
 import { withApp } from '../../../../labs-angular/src/boot.ts';
-import { HttpClient, provideHttpClient, withInterceptors, type HttpEvent, type HttpInterceptorFn } from '@angular/common/http';
+import {
+  HttpClient,
+  provideHttpClient,
+  withInterceptors,
+  type HttpEvent,
+  type HttpInterceptorFn,
+} from '@angular/common/http';
 import { Component } from '@angular/core';
 import { finalize, firstValueFrom, shareReplay, type Observable } from 'rxjs';
 import { hash32 } from '../../../../src/harness-node/lab.ts';
@@ -12,7 +18,7 @@ let receipts = 0;
 /** The server (a stand-in). Every request that reaches it is counted. */
 const server = fakeServer((req) => {
   backendRequests++;
-  if (req.method === 'POST') return { body: { receipt: ++receipts } };   // every view event gets its own receipt
+  if (req.method === 'POST') return { body: { receipt: ++receipts } }; // every view event gets its own receipt
   if (req.url === '/api/user') return { body: { id: 7, name: 'Ada', plan: 'pro' } };
   if (req.url === '/api/settings') return { body: { theme: 'dark', pageSize: 25 } };
   if (req.url === '/api/flags') return { body: { beta: true, newCheckout: false } };
@@ -28,7 +34,10 @@ const dedupeGets: HttpInterceptorFn = (req, next) => {
   const key = req.urlWithParams;
   let shared = inFlight.get(key);
   if (!shared) {
-    shared = next(req).pipe(finalize(() => inFlight.delete(key)), shareReplay({ bufferSize: 1, refCount: true }));
+    shared = next(req).pipe(
+      finalize(() => inFlight.delete(key)),
+      shareReplay({ bufferSize: 1, refCount: true }),
+    );
     inFlight.set(key, shared);
   }
   return shared;
@@ -51,17 +60,27 @@ class Root {}
 
 // The user opens six pages in a row; every page shows the five widgets.
 export async function workload(): Promise<number> {
-  backendRequests = 0; receipts = 0;
-  return withApp(Root, 'app-root', async (app) => {
-    const http = app.injector.get(HttpClient);
-    let checksum = 0;
-    for (let page = 0; page < 6; page++) {
-      const results = await Promise.all(['header', 'sidebar', 'cart', 'recommendations', 'footer'].map((w) => loadWidget(http, w)));
-      for (const r of results) checksum = (checksum * 31 + (r >>> 0)) % 1_000_000_007;
-    }
-    return checksum;
-  }, [provideHttpClient(withInterceptors(interceptors)), server]);
+  backendRequests = 0;
+  receipts = 0;
+  return withApp(
+    Root,
+    'app-root',
+    async (app) => {
+      const http = app.injector.get(HttpClient);
+      let checksum = 0;
+      for (let page = 0; page < 6; page++) {
+        const results = await Promise.all(
+          ['header', 'sidebar', 'cart', 'recommendations', 'footer'].map((w) => loadWidget(http, w)),
+        );
+        for (const r of results) checksum = (checksum * 31 + (r >>> 0)) % 1_000_000_007;
+      }
+      return checksum;
+    },
+    [provideHttpClient(withInterceptors(interceptors)), server],
+  );
 }
 
 /** Exact counters for `maxMetrics`. */
-export function counts(): Record<string, number> { return { backendRequests }; }
+export function counts(): Record<string, number> {
+  return { backendRequests };
+}

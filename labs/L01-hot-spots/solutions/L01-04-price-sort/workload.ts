@@ -1,6 +1,12 @@
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Product { id: number; name: string; priceCents: number; discountPct: number; shippingCents: number }
+export interface Product {
+  id: number;
+  name: string;
+  priceCents: number;
+  discountPct: number;
+  shippingCents: number;
+}
 
 // What the customer pays: discounted price plus shipping, rounded to whole cents.
 function landedCostCents(p: Product): number {

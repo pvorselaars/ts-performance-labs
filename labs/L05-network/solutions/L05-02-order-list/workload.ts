@@ -1,7 +1,14 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createRng } from '../../../../src/harness-node/lab.ts';
 
-export interface Order { id: number; customer: string; status: string; totalCents: number; placedAt: number; lines: { sku: string; qty: number }[] }
+export interface Order {
+  id: number;
+  customer: string;
+  status: string;
+  totalCents: number;
+  placedAt: number;
+  lines: { sku: string; qty: number }[];
+}
 
 // ---- A stand-in server and link. You may call it with these URLs; do not change it.
 //   GET /orders                      every order, newest first
@@ -15,7 +22,14 @@ function createOrders(count: number): Order[] {
   const orders: Order[] = [];
   for (let i = 0; i < count; i++) {
     const lines = Array.from({ length: next(4) + 1 }, () => ({ sku: `SKU-${next(5_000)}`, qty: next(9) + 1 }));
-    orders.push({ id: i + 1, customer: `Customer ${next(2_000)}`, status: ['new', 'paid', 'shipped', 'closed'][next(4)], totalCents: next(500_000), placedAt: 1_700_000_000 + i * 60, lines });
+    orders.push({
+      id: i + 1,
+      customer: `Customer ${next(2_000)}`,
+      status: ['new', 'paid', 'shipped', 'closed'][next(4)],
+      totalCents: next(500_000),
+      placedAt: 1_700_000_000 + i * 60,
+      lines,
+    });
   }
   return orders.reverse();
 }
