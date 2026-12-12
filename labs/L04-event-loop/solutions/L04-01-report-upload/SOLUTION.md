@@ -25,7 +25,7 @@ while (pos < upload.length) {
 }
 ```
 
-Each slice is about 256 KB and takes about 3 ms. The longest stall drops from about 53 ms to about 3 ms. **The total time does not go down**: it is about the same (about 48 ms), because the same work is done. What changed is that nobody waits more than a few milliseconds for a turn. The checksum is identical.
+Each slice is about 256 KB, so the 14 MB upload is about 55 slices, and each takes about 1 ms on average. The longest stall drops from about 53 ms to about 3 ms (the slowest slice). **The total time does not go down**: it is about the same (about 48 ms), because the same work is done. What changed is that nobody waits more than a few milliseconds for a turn. The checksum is identical.
 
 ## Take-aways
 1. **An event-loop stall is a latency problem for everyone else, not a throughput problem for the code that causes it.** Its signature is a fine median time and a bad worst case.

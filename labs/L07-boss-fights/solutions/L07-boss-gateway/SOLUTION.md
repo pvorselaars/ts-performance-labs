@@ -39,7 +39,7 @@ Applying subsets of the fixes (median of 5 warmed runs; budgets: time 150 ms, lo
 
 > **Weekly summary gateway, 120 users.**
 > *Summary.* The gateway took ~0.5 s per run, allocated ~46 MB, and delayed every other request in the process by up to ~50 ms.
-> *Root causes (in the order exposed).* (A) Sequential preference lookups: the run was mostly waiting. (B) Deep-cloning a 400-block template per message through JSON: 46 MB of garbage and about 15 ms of the stall. (C) One long synchronous loop: no yield, so the rest of the stall. A hid B and C in the time row; B and C only appear in allocation and loop-stall.
+> *Root causes (in the order exposed).* (A) Sequential preference lookups: the run was mostly waiting. (B) Deep-cloning a 400-block template per message through JSON: 46 MB of garbage and most of the stall (fixing it alone takes the stall from 53 ms to 15 ms). (C) One long synchronous loop: no yield, so the rest of the stall. A hid B and C in the time row; B and C only appear in allocation and loop-stall.
 > *Detection.* An event-loop-delay alert and an allocation budget in CI. The time budget alone would have called it fixed after A.
 > *What I got wrong.* (Typical) "Fix the lookups and it's done": time passed; stall and allocation still failed. "The stall is the JSON parse": it was the clone *and* the loop.
 > *Prevention.* A budget on all three rows, on a realistic recipient count.

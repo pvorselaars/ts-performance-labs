@@ -27,6 +27,8 @@ Measured by applying subsets of the fixes (median of 5 warmed runs; time budget 
 | | x | x | 195 ms |
 | x | x | x | 52 ms |
 
+*The rows were measured in one session and the summary above in another, so the all-fixes configuration reads 52 ms here and about 46 ms above. That is run-to-run noise: compare rows within the table, not against the summary.*
+
 No single fix brings the run under budget, and no pair does either. Each fix on its own looks like a modest improvement (50 to 90 ms), which is exactly why it is easy to stop after one: "I fixed the biggest thing and it got 30% faster" is not the same as "it passes".
 
 ## Fixes

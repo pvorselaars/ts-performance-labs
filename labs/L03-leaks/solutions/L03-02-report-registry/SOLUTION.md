@@ -4,7 +4,7 @@
 Measured with the harness and a heap snapshot (written with `v8.writeHeapSnapshot()` after two runs), on Node 24.22 (V8 13.6):
 
 - **Harness output:** about 25 ms and about 47 MB allocated, both within budget. **About 15.5 MB still reachable after a full GC on every run**, against a budget of 3 MB.
-- **Snapshot:** after two runs there are 80 arrays of about 260 KB each still alive: the `rows` of every report, 40 per run. **Retainers** for each of them is a single edge: an internal `system / Context` object, through the variable `rows`. It is not the `Report`, and not the `registry` array directly.
+- **Snapshot:** after two runs there are 80 arrays of about 400 KB each still alive: the `rows` of every report, 40 per run. **Retainers** for each of them is a single edge: an internal `system / Context` object, through the variable `rows`. It is not the `Report`, and not the `registry` array directly.
 - **The registry looks innocent.** It holds 40 small entries per session; the entries hold only a function and an id.
 
 ## Root cause

@@ -11,7 +11,7 @@ Measured with the harness, a raw `.cpuprofile` and subsets of the fixes, on Node
 | 2 | `priceLine` creates seven closures on every call (about 500,000 calls, so about 3.5 million functions) | About **280 MB** of allocation; only about 20 ms of time | [L02-03](../../../L02-allocations/solutions/L02-03-record-validation/SOLUTION.md) |
 | 3 | `parseLine` adds optional properties conditionally, in an order that depends on the feed: several hundred different hidden classes (479 in a sample of 20,000 lines, counted with `%HaveSameMap`), so every property read in the hot loop is megamorphic | **No allocation at all**; about 75 ms of time, spread over the `rules` and `priceLine` frames rather than on any one line | [L02-02](../../../L02-allocations/solutions/L02-02-sensor-readings/SOLUTION.md) |
 
-Harness output before: about 428 ms, about 1,675 MB allocated. After: about 56 ms, about 51 MB. The checksum is identical.
+Harness output before: about 450 ms, about 1,675 MB allocated. After: about 58 ms, about 51 MB. The checksum is identical.
 
 ## How they mask each other
 Measured by applying subsets of the fixes (median of 3 to 5 warmed runs; budgets: 150 ms and 100 MB):
@@ -26,6 +26,8 @@ Measured by applying subsets of the fixes (median of 3 to 5 warmed runs; budgets
 | x | | x | 81 ms | 330 MB |
 | | x | x | 136 ms | **59 MB** |
 | x | x | x | 60 ms | 51 MB |
+
+*The rows were measured in one session and the summary above in another, so the same configuration differs by a few milliseconds (443 vs 450 ms before, 60 vs 58 ms after). That is run-to-run noise: compare rows within the table, not against the summary.*
 
 - **#1 (spread) hides everything else in the profile.** While it is 57% of the samples, the closures and the shapes look like noise. Fix it and the profile gets flat.
 - **#2 (closures) only shows in the allocation row.** After fixing #1 the run takes 81 ms with the closures still there, but allocates 330 MB against a budget of 100.

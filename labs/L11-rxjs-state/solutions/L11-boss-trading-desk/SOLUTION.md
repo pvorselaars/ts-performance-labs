@@ -12,7 +12,7 @@ The median time is about 710 ms in both versions: it is dominated by the waits f
 
 ## Root causes
 1. **`searchRequests` and `openSubscriptions`: an unmanaged chain of subscriptions.** Each keystroke starts a request, and each answer starts a live stock stream that nobody closes. `debounceTime` + `distinctUntilChanged` sends one request per pause in typing, `switchMap` replaces the old request and the old stock stream, and `takeUntil` on destroy closes the last one.
-2. **`orderRequests`: four `async` pipes on a cold stream.** Each pipe is its own subscription and so its own request. Subscribing once, with `@if (orders$ | async; as orders)`, shares the value with the whole block.
+2. **`orderRequests`: five `async` pipes on a cold stream.** Each pipe is its own subscription and so its own request. Subscribing once, with `@if (orders$ | async; as orders)`, shares the value with the whole block.
 3. **`formatCalls` and `glitches`: one quote, three selectors joined again.** `combineLatest` over three streams derived from the same source emits once per source for every quote (three builds, two of them from a mixed state), and two `async` pipes subscribe separately. Deriving the panel from the quote in one `map` removes the mixed states, and `shareReplay({ bufferSize: 1, refCount: true })` builds the text once for both places.
 
 ## Take-aways

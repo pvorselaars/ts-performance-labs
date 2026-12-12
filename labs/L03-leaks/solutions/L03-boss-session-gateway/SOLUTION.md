@@ -11,7 +11,7 @@ Measured with the harness, heap snapshots (`v8.writeHeapSnapshot()` after two ru
 | 2 | In `openSession`, `total` (a closure used once) and the `describe` closure kept in the registry share one scope; the arrow functions in that scope also capture `req` | The 800-number `history` of every session **and the request object itself** | [L03-02](../../../L03-leaks/solutions/L03-02-report-registry/SOLUTION.md) |
 | 3 | A refresh timer is started per session and `close()` never clears it | The 150 live items of every session, **and `req` again**, through the timer's closure scope | (new in this fight) |
 
-Snapshot after two runs (3,000 sessions): about 9,150 element arrays holding about 41 MB, and about 457,000 plain objects (the live items). Harness output before: about **38 MB still reachable after every batch**, 61 ms, 68 MB allocated. After: about **0.7 MB**, 17 ms, 57 MB. The checksum is identical.
+Snapshot after two runs (3,000 sessions): about 9,150 element arrays holding about 41 MB, and about 457,000 plain objects (the live items). Harness output before: about **38 MB still reachable after every batch**, 61 ms, 68 MB allocated. After: about **0.8 MB**, 17 ms, 57 MB. The checksum is identical.
 
 ## How they hold each other up
 Measured by applying subsets of the fixes (median of 5 warmed runs after a full GC):
@@ -49,7 +49,7 @@ In a heap snapshot, pick one retained `Array` of 700 numbers and follow **Retain
 4. **Retained memory is a property of the whole object graph.** One snapshot, followed from a leaked object to a root, is worth more than reading code.
 
 ## Go further
-- Fix them in each of the six other orders. Which orders give "no change" after the first fix, and why?
+- Fix them in each of the five other orders. Which orders give "no change" after the first fix, and why?
 - `unref()` stops a timer from keeping the *process* alive. Does it stop it from keeping its *callback* alive? Verify with a snapshot.
 - Replace the per-session `setInterval` with one shared timer that walks a list of sessions. What does `close()` do now?
 
