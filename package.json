@@ -9,7 +9,8 @@
     "gate": "node scripts/perf-gate.ts",
     "docs": "node scripts/build-docs.ts",
     "docs:serve": "node scripts/build-docs.ts --serve",
-    "typecheck": "node scripts/typecheck.ts"
+    "typecheck": "node scripts/typecheck.ts",
+    "run-configs": "node scripts/gen-run-configs.ts"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

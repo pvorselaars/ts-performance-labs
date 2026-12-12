@@ -41,7 +41,7 @@ That shared `spec.ts` is what guarantees the exercise and its solution are grade
 
 The slow (exercise) version must **fail** at least one budget; the fixed (solution) version must **pass all of them**, with an identical checksum. That pairing is what `npm run gate` checks automatically. Also do the real work by hand first: profile the slow version and confirm the profile shows what your `SOLUTION.md` says it shows. Write down measured numbers, and mark anything you did not measure as illustrative or unverified.
 
-Then add a row for it to that level's `labs/<level>/README.md` exercise table.
+Then add a row for it to that level's `labs/<level>/README.md` exercise table, and run `npm run run-configs` to add its WebStorm run configurations to `.run/`.
 
 ### Style
 The existing exercises share a voice: the symptom is described in terms of what you'd *observe*, never what's wrong with the code; `README.md` never uses the word "bug"; hints escalate from "which tool" to "which line" without ever just stating the fix. Read L0-01 before writing a new one, matching that voice matters more than matching any template mechanically.
