@@ -1,12 +1,12 @@
 # L02-01 - Solution
 
 ## What the profile shows
-Captured with `npm run lab -- profile L02-01 --seconds 4 --cpu-prof` and read from the raw `.cpuprofile` (Node 22.23, V8 12.4):
+Captured with `npm run lab -- profile L02-01 --seconds 4 --cpu-prof` and read from the raw `.cpuprofile` (Node 24.22, V8 13.6):
 
-- **Harness output:** about 308 ms and about 580 MB allocated, for a result of 300 numbers. Allocation is about 116 KB *per order*.
-- **Sampling:** 98% of self time is in one anonymous function, the reducer callback at `workload.ts:8`. `npm run lab -- lines` puts 96% of all samples on that single line. `totalsByCustomer` itself, `createOrders` and the checksum loop are noise. Another 1% is the garbage collector.
-- **GC:** `--trace-gc` shows about 59 scavenges per run and no mark-compacts. Each scavenge is cheap, but there are a lot of them, and nearly everything they look at is already dead.
-- **The numbers don't fit the output.** 300 totals is a few KB of live data; 580 MB went through the allocator to produce it.
+- **Harness output:** about 69 ms and about 530 MB allocated, for a result of 300 numbers. Allocation is about 107 KB *per order*.
+- **Sampling:** 95% of self time is in one anonymous function, the reducer callback at `workload.ts:8`. `npm run lab -- lines` puts 95% of all samples on that single line. `totalsByCustomer` itself, `createOrders` and the checksum loop are noise. Another 3% is the garbage collector.
+- **GC:** `--trace-gc` shows about 48 scavenges per run and almost no mark-compacts. Each scavenge is cheap, but there are a lot of them, and nearly everything they look at is already dead.
+- **The numbers don't fit the output.** 300 totals is a few KB of live data; 530 MB went through the allocator to produce it.
 
 ## Root cause
 `{ ...totals, [customer]: ... }` builds a brand-new object and copies every existing key into it, on every order. Once all 300 customers have appeared, each of the remaining orders copies about 300 properties and throws the previous object away. Total work is about orders x distinct customers (here around 1.5 million property copies), and almost all of it becomes garbage immediately.
@@ -15,7 +15,7 @@ Each step also looks harmless: one reducer call, one spread. It only adds up bec
 
 ## Fix
 Update one `Map` in place and convert it to the object shape once, at the end.
-Cost is one lookup and one write per order, plus one pass at the end: O(orders). Median time drops from about 308 ms to about 0.6 ms, and allocation from about 580 MB to about 1 MB. The checksum is identical, since both versions list customers in first-seen order.
+Cost is one lookup and one write per order, plus one pass at the end: O(orders). Median time drops from about 69 ms to about 0.6 ms, and allocation from about 530 MB to about 0.8 MB. The checksum is identical, since both versions list customers in first-seen order.
 
 ## Take-aways
 1. **Time and allocation are two views of the same problem.** The allocation number is also a deterministic regression gate: it doesn't wobble the way wall-clock time does.

@@ -4,7 +4,7 @@
 
 Every exercise in this lab is timed after a warm-up, and the harness has a `--cold` mode with no warm-up at all. This page explains why, because it changes how you read every number you'll see. Read it once in Level 0; you'll come back to it in Level 6.
 
-**Where the numbers come from.** The measurements on this page were taken on the author's machine (Node 22.23.1, V8 12.4, one pinned core) and are there to show the *shape* of the effect. Yours will differ. The descriptions of how each compiler works come from the V8 team's own write-ups [[6]](READING-LIST.md#ref6)–[[9]](READING-LIST.md#ref9); go to them for the details.
+**Where the numbers come from.** The timing table in "the same function, four ways" was taken on the author's machine on Node 22.23.1 (V8 12.4, one pinned core). The other numbers on this page were re-measured on Node 24.22 (V8 13.6). Both are there to show the *shape* of the effect. Yours will differ. The descriptions of how each compiler works come from the V8 team's own write-ups [[6]](READING-LIST.md#ref6)–[[9]](READING-LIST.md#ref9); go to them for the details.
 
 ## The idea: start cheap, spend more on what turns out to be hot
 JavaScript is not compiled ahead of time. When a function is first called, V8 has to run it *now*, and most functions in a program run once or never again. Spending a lot of effort optimising all of them would make every start-up slow. So V8 keeps several ways of running the same function and moves hot code up a ladder:
@@ -15,7 +15,7 @@ JavaScript is not compiled ahead of time. When a function is first called, V8 ha
 | **Sparkplug** | A baseline compiler: turns bytecode into machine code quickly, without optimising [[8]](READING-LIST.md#ref8) | Very cheap to compile | Faster than the interpreter |
 | **TurboFan** | The optimising compiler: uses what it has *seen the code do* to generate specialised machine code [[6]](READING-LIST.md#ref6) | Expensive; runs on a background thread | Fastest |
 
-There is also **Maglev**, a mid-tier optimising compiler between Sparkplug and TurboFan [[9]](READING-LIST.md#ref9). In this lab's Node (22.23) it is **off by default**: `node --v8-options` shows `--no-maglev` as the default. Other Node versions may differ, so check yours.
+There is also **Maglev**, a mid-tier optimising compiler between Sparkplug and TurboFan [[9]](READING-LIST.md#ref9). In this lab's Node (24.22) it is **on by default**: `node --v8-options` shows `--maglev` as the default. On Node 22 it was off by default, so check yours.
 
 The important word in TurboFan's row is *seen*. While code runs in the lower tiers, V8 records feedback: which types went through this `+`, which object shapes this property access saw. TurboFan then **speculates**: "this has only ever been given integers, so I'll generate integer-only code". That is where most of the speed comes from. It is also a bet, and bets can lose.
 
@@ -90,7 +90,7 @@ node --trace-deopt deopt.ts | grep add
 The optimised code assumed integers (a *Smi* is V8's small-integer representation), the assumption failed, and V8 threw the optimised code away and went back to a lower tier. That is a **deoptimisation**. One is harmless. A function that gets optimised, deoptimised, optimised again in a loop is a real performance bug, and it is a Level 6 topic.
 
 ## What this means for the rest of the lab
-- **Warm-up is not cheating.** A one-shot run measures start-up. The harness warms until the code has had time to tier up, then times it. `npm run lab -- cold <id>` skips that so you can watch the ladder: on the L00-01 solution, the first cold runs took 4.5, 2.5, 1.6, 1.7, 2.9, 3.0 ms and reached 0.6 ms by run 7 (noisy: the garbage collector is in there too), against a warmed-up median of 0.6 ms.
+- **Warm-up is not cheating.** A one-shot run measures start-up. The harness warms until the code has had time to tier up, then times it. `npm run lab -- cold <id>` skips that so you can watch the ladder: on the L00-01 solution, the first cold runs took 3.1, 2.6, 1.0, 3.3, 0.7, 3.4 ms and had mostly settled around 0.5 to 1 ms by run 8 (noisy: the garbage collector is in there too, and single runs jump around), against a warmed-up median of 0.4 ms.
 - **Profile warmed-up code.** A profile of a process that ran for 200 ms is mostly a profile of the interpreter and the compilers. `profile` mode loops for seconds for that reason.
 - **Allocations can disappear.** TurboFan can prove that an object never escapes a loop and never allocate it.
 - **Types matter.** Code that always sees the same types and shapes gets fast code. Code that sees many (a function called with numbers, strings and `undefined`) gets slower, more general code, or bounces between tiers. "Keep your hot paths monomorphic" is this fact, restated. Level 2 and Level 6 come back to it.

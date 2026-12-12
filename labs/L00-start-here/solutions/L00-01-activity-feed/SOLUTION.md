@@ -1,10 +1,10 @@
 # L00-01 - Solution
 
 ## What the profile shows
-Captured with `npm run lab -- profile L00-01 --seconds 4 --cpu-prof` and read from the raw `.cpuprofile` (Node 22.23, V8 12.4):
+Captured with `npm run lab -- profile L00-01 --seconds 4 --cpu-prof` and read from the raw `.cpuprofile` (Node 24.22, V8 13.6):
 
-- **Sampling:** 98% of self time is in `buildFeed`. There is no separate `unshift` frame: V8 charges built-in time to the JavaScript caller.
-  The profile viewers show that per function; `npm run lab -- lines` shows it per line: the `feed.unshift(...)` line holds about 97% of all samples. The object literal, the loop and the checksum are noise.
+- **Sampling:** 99% of self time is in `buildFeed`. There is no separate `unshift` frame: V8 charges built-in time to the JavaScript caller.
+  The profile viewers show that per function; `npm run lab -- lines` shows it per line: the `feed.unshift(...)` line holds about 98% of all samples. The object literal, the loop and the checksum are noise.
 - **Allocation:** about 4 MB: the 60,000 small objects (40 bytes each) plus the array's backing store. The GC is not the problem.
 
 ## Root cause
