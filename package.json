@@ -10,10 +10,13 @@
     "docs": "node scripts/build-docs.ts",
     "docs:serve": "node scripts/build-docs.ts --serve",
     "typecheck": "node scripts/typecheck.ts",
-    "run-configs": "node scripts/gen-run-configs.ts"
+    "run-configs": "node scripts/gen-run-configs.ts",
+    "format": "prettier --write \"labs/*/{exercises,solutions}/**/*.ts\" \"specializations/*/{exercises,solutions}/**/*.ts\"",
+    "format:check": "prettier --check \"labs/*/{exercises,solutions}/**/*.ts\" \"specializations/*/{exercises,solutions}/**/*.ts\""
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "prettier": "^3.10.2",
     "typescript": "^5.9.0"
   }
 }
