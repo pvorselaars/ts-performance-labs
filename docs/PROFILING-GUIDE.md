@@ -2,7 +2,7 @@
 
 A profiler can't tell you what's wrong. It can only tell you where time and memory actually went, which is usually surprising enough on its own. This is the cheat sheet for turning that into an answer.
 
-Everything below is written in terms of **modes**, sampling, tracing, timeline, allocations, snapshots, not one specific product, because any real profiler gives you these in some form. Concrete steps are included for Chrome DevTools and the free Node.js built-ins; use whichever you've got. Browser and Angular specifics (the Performance panel on a running app, Angular DevTools, Lighthouse) arrive with Level 9 and are marked *planned* below.
+Everything below is written in terms of **modes**, sampling, tracing, timeline, allocations, snapshots, not one specific product, because any real profiler gives you these in some form. Concrete steps are included for Chrome DevTools and the free Node.js built-ins; use whichever you've got. Browser specifics are in the *Browser exercises* section below; Angular DevTools' profiler is not covered yet.
 
 ## The loop
 1. **Measure** a baseline. A real number to beat, not a vague sense that it's slow.
@@ -77,8 +77,10 @@ Both can run `main.ts --profile --seconds 15` as a plain Node run configuration 
 
 **WebStorm cannot open the `.cpuprofile` files this repo's CLI writes.** Its *Analyze V8 Profiling Log* action reads V8 *tick logs* (`isolate-<n>` files) and its heap action reads `.heapsnapshot` files; [the documentation](https://www.jetbrains.com/help/webstorm/v8-cpu-and-memory-profiling.html) doesn't mention `.cpuprofile`, and importing one shows nothing useful. JetBrains tracks this as a bug for Chrome-saved `.cpuprofile` files ([WEB-46486](https://youtrack.jetbrains.com/issue/WEB-46486), unresolved when last updated in January 2023). Options: open the file in Chrome DevTools, the Firefox Profiler or speedscope and use `npm run lab -- lines` for lines, or record with WebStorm's own *V8 Profiling* run-configuration tab. Node's `--prof` flag also writes a V8 tick log (`isolate-…-v8.log`, readable with `node --prof-process`); we confirmed Node writes it, but not that WebStorm opens it.
 
-### Browser and Angular *(planned, Level 9)*
-Chrome DevTools Performance panel on a running app, Angular DevTools' profiler, Lighthouse, and the browser-side harness.
+### Browser exercises
+Layout and paint don't exist under Node, so a few exercises (L10-03, L10-08, L14-03) run in headless Chrome. `npm run lab -- run <id> --page` also writes the page and prints its `file://` address: open it in Chrome, record in the DevTools **Performance** panel, and read the layout and scripting time there (the harness's own time is plain milliseconds measured inside the page). The Lighthouse track (`specializations/lighthouse`) serves a small site instead; `--page` keeps the server up so you can run Lighthouse from DevTools yourself, and the runner budgets the numbers behind its report (bytes, render-blocking requests, unused JavaScript, layout shift) rather than the 0 to 100 score.
+
+*Not covered yet:* Angular DevTools' profiler, and the Chrome-trace half of Level 8.
 
 ### Other CLI tools
 ```bash

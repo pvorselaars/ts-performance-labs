@@ -8,7 +8,7 @@ npm ci
 ```
 
 ## What is installed
-Angular 22.3.3 (`core`, `common`, `compiler`, `forms`, `platform-browser`, `platform-server`), `zone.js`, `rxjs` 7.8.2, and dev tools `esbuild`, `typescript` 5.9 and `@types/node`. Versions are pinned exactly.
+Angular 22.3.3 (`core`, `common`, `compiler`, `forms`, `platform-browser`, `platform-server`), `zone.js`, `rxjs` 7.8.2, and dev tools `esbuild`, `typescript` 5.9, `@types/node`, and `lighthouse` with `chrome-launcher` (only the Lighthouse specialization uses those two). Versions are pinned exactly.
 
 ## How exercises will run (verified by a smoke test)
 Components are written in TypeScript with decorators, bundled with `esbuild` (`experimentalDecorators: true`, `useDefineForClassFields: false`, `@angular/compiler` imported so JIT works), and rendered in Node through `renderApplication` and `provideServerRendering()`, which supplies a DOM. No browser is needed for counters such as template function calls per change-detection tick.
@@ -22,12 +22,15 @@ Things the smoke test showed:
 ## What is wired in
 - `labs-angular/src/boot.ts`: `withApp(Root, selector, fn)` boots a component and gives `fn` the `ApplicationRef` and the DOM `document`.
 - `labs-angular/src/angular-lab.ts`: `runAngularFromDir`, the Angular version of `runFromDir`. It bundles `workload.ts` with `esbuild` (into `.lab/angular/`, git-ignored) with `ngDevMode` off, then runs the normal harness, including exact counters (named in `maxMetrics`).
-- `npm run typecheck` and `npm run gate` type-check `labs-angular/tsconfig.json` too (skipped with a note if this workspace is not installed). The root `tsconfig` files exclude `labs/L09-*` to `labs/L14-*`.
+- `labs-angular/src/browser-lab.ts`: `runBrowserFromDir`, for layout exercises. It bundles a plain-DOM `workload.ts` for the browser and runs it in headless Chrome; the only measurements are `time` (plain ms in the page) and counters. Needs Chrome or Chromium.
+- `labs-angular/src/build-lab.ts`: `runBuildFromDir`, for Level 13. It bundles the exercise like a production build and budgets the output size (`initialKB`; `--analyze` lists what is in it).
+- `labs-angular/src/lighthouse-lab.ts`: `runLighthouseFromDir`, for the Lighthouse specialization. It serves the exercise's `site/` folder, audits it with Lighthouse in headless Chrome and budgets values from the audits, not the score.
+- `npm run typecheck` and `npm run gate` type-check `labs-angular/tsconfig.json` too (skipped with a note if this workspace is not installed). The root `tsconfig` files exclude `labs/L09-*` to `labs/L14-*`, `specializations/angular-*` and `specializations/lighthouse`.
 
 ## What this setup cannot show
 - **Angular 22 makes `OnPush` the default**: a plain `@Component` is not re-checked on every tick. Exercises that need the older behaviour say `ChangeDetectionStrategy.Eager`.
 - **Signal inputs (`input()`) do not work in this bundle**, because Angular's JIT compiler needs a build-time transform that `esbuild` does not apply (the first version of L09-02 failed with NG0950). Use `@Input()`.
 - Import `./boot.ts` **before** `@angular/common` or `@angular/forms`: they need the JIT compiler to be loaded already (symptom: "JIT compiler unavailable").
 - Builds are **JIT**, not AOT: template and component behaviour match, but not the compiled output or bundle size (that is for the build exercises of Level 13).
-- Counts and times here come from server-side rendering under Node: there is no browser, no layout and no paint. Layout and long-task exercises (Level 10) need a real browser.
+- Counts and times here come from server-side rendering under Node: there is no browser, no layout and no paint. The layout exercises run in headless Chrome instead (`browser-lab.ts` above).
 - CPU profiles of these workloads point into the bundle, not into your `.ts` lines. I have not checked how readable they are, so the exercises are built around counters.

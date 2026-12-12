@@ -93,7 +93,7 @@ Goal: do the whole diagnosis from a shell, with nothing but Node's own flags.
 - [[39]](#ref39), the diagnostic report: what it contains and how to trigger it on a signal.
 - [[26]](#ref26), heap snapshots from Node, including on a signal.
 - [[11]](#ref11), [[12]](#ref12), Node's profiling and flame-graph guides, from Level 0, now as the main tools rather than background.
-- [[40]](#ref40), Lighthouse from the command line, for the web-page half of this level, which arrives with the Angular levels.
+- [[40]](#ref40), Lighthouse from the command line. The web-page half of this level is not built as a Level 8 exercise; the [Lighthouse specialization](../specializations/README.md) covers reading its report.
 - [[1]](#ref1), the Linux observability chapters, for when the problem is not in your JavaScript.
 
 ## Level 9: Angular change detection
@@ -103,6 +103,18 @@ Goal: know what Angular re-runs on every tick, and how to make it run less.
 - [[44]](#ref44), `ChangeDetectionStrategy`: what `OnPush` and `Eager` mean, and which one is the default (it changed in Angular 22; L09-01 and L09-02 depend on this).
 - [[45]](#ref45), skipping subtrees: the official explanation of why `OnPush` components are not re-checked, and what makes them dirty again (L09-02).
 - [[46]](#ref46), control flow, including why `@for` needs `track` and what it does with it (L09-03).
+
+## Level 10: Angular rendering & forms
+Goal: know what a large DOM and a large form cost on every interaction, and how to keep both small.
+
+- [[56]](#ref56), web.dev on DOM size and interactivity: why a big DOM slows every update, not only the first render (L10-01).
+- [[57]](#ref57), Lighthouse's "avoid an excessive DOM size" audit: the thresholds it uses, and what it measures.
+- [[58]](#ref58), the Angular CDK's virtual scrolling: the library version of what L10-01 builds by hand.
+- [[59]](#ref59), Angular reactive forms: how controls, groups and `valueChanges` fit together (L10-02).
+- [[60]](#ref60), form validation: which validators run when, including validators on a whole group (L10-02).
+- [[61]](#ref61), web.dev on layout thrashing: why reading geometry after writing styles forces a layout, and the read-then-write fix (L10-03).
+- [[62]](#ref62), a maintained list of what forces layout in Chrome (`offsetHeight` and friends): the vocabulary for reading a forced-reflow warning (L10-03).
+- [[63]](#ref63), the DevTools Performance panel reference: where forced reflows and layout time show up (L10-03).
 
 ## Level 11: RxJS & state
 Goal: know when a stream does work per subscriber, per emission, and after it should be gone.
@@ -121,18 +133,6 @@ Goal: know what an interceptor costs per request, which requests are the same re
 - [[54]](#ref54), `ETag` and conditional requests: the "has it changed?" half of caching, and the 304 reply (L12-03).
 - [[55]](#ref55), `Cache-Control`: `max-age`, `no-store`, `must-revalidate` and the rest (L12-03).
 
-## Level 10: Angular rendering & forms
-Goal: know what a large DOM and a large form cost on every interaction, and how to keep both small.
-
-- [[56]](#ref56), web.dev on DOM size and interactivity: why a big DOM slows every update, not only the first render (L10-01).
-- [[57]](#ref57), Lighthouse's "avoid an excessive DOM size" audit: the thresholds it uses, and what it measures.
-- [[58]](#ref58), the Angular CDK's virtual scrolling: the library version of what L10-01 builds by hand.
-- [[59]](#ref59), Angular reactive forms: how controls, groups and `valueChanges` fit together (L10-02).
-- [[60]](#ref60), form validation: which validators run when, including validators on a whole group (L10-02).
-- [[61]](#ref61), web.dev on layout thrashing: why reading geometry after writing styles forces a layout, and the read-then-write fix (L10-03).
-- [[62]](#ref62), a maintained list of what forces layout in Chrome (`offsetHeight` and friends): the vocabulary for reading a forced-reflow warning (L10-03).
-- [[63]](#ref63), the DevTools Performance panel reference: where forced reflows and layout time show up (L10-03).
-
 ## Level 13: Build & delivery
 Goal: know what the browser has to download before the app can start, what is in it, and what can wait.
 
@@ -144,7 +144,14 @@ Goal: know what the browser has to download before the app can start, what is in
 - [[69]](#ref69), Angular's route loading strategies: lazy `loadComponent` / `loadChildren` routes, the Angular form of L13-02.
 
 ## Level 14: Angular
-*Not written yet. Likely first entries:* [[18]](#ref18), [[19]](#ref19).
+*No entries of its own yet. Likely first entries:* [[18]](#ref18), [[19]](#ref19).
+
+## Specializations
+Optional tracks (see the [index](../specializations/README.md)). Only the Lighthouse track has reading so far.
+
+**Lighthouse & web vitals.** Goal: read a Lighthouse report as a list of numbers with causes, and know which of them can be budgeted.
+- [[40]](#ref40), Lighthouse itself: what it runs and how it is configured (the track runs it from Node with throttling switched off, so the byte, request and layout-shift numbers are repeatable).
+- [[57]](#ref57), one audit's documentation as a model of how to read the others: what it measures and its thresholds.
 
 ## References
 

@@ -6,7 +6,7 @@ It's a self-study lab of small, deliberately broken programs. Each one hands you
 
 It is the TypeScript sibling of [C# Performance Labs](https://pvorselaars.github.io/csharp-performance-labs/) and shares its method.
 
-**New to performance work?** Start with Level 0. **Already comfortable with V8 internals?** Level 1 is next, once it exists.
+**New to performance work?** Start with Level 0. **Already comfortable with V8 internals?** Skim Level 0 and go to Level 1.
 
 ## Quickstart
 
@@ -30,7 +30,7 @@ flowchart LR
 **Measure** first, always: run the exercise and get a real number before you guess. **Profile** to see where that number actually comes from, not where you assume it does. **Hypothesise** one specific, falsifiable cause, in writing, before touching code. **Experiment** by changing exactly one thing. Then you're back at **Measure**: that's the "re-measure," the same step, run again, to see whether the number actually moved and by how much. Loop until it passes.
 
 ## Status
-**Levels 0 to 14 are partly built**: each lab's README lists its exercises, and [ROADMAP.md](ROADMAP.md) lists what is still planned, along with a set of optional [specialization tracks](ROADMAP.md#specializations) that branch off the core levels. Reading for each level is in [docs/READING-LIST.md](docs/READING-LIST.md), and grows as levels are written.
+**Levels 0 to 14 are partly built**: each lab's README lists its exercises, and [ROADMAP.md](ROADMAP.md) lists what is still planned, along with a set of optional [specialization tracks](specializations/README.md) (the [plan](ROADMAP.md#specializations)) that branch off the core levels. Reading for each level is in [docs/READING-LIST.md](docs/READING-LIST.md), and grows as levels are written.
 
 **Start with [Level 0](docs/worked-example/README.md):** one exercise, already worked, lab log, hints, solution and post-mortem all filled in, so you can see what a finished attempt looks like before you attempt your own.
 
@@ -44,6 +44,7 @@ flowchart LR
   - **speedscope**, for a flame-graph view of a `.cpuprofile`.
 
   **New to profiling?** [docs/PROFILING-GUIDE.md](docs/PROFILING-GUIDE.md) opens by explaining what sampling, tracing, timeline, allocations and snapshots each actually *are*, then maps symptom → mode → tool. **New to V8?** [docs/RUNTIME.md](docs/RUNTIME.md) explains the Ignition → Sparkplug → TurboFan pipeline, which is why every run is warmed up before it is timed.
+- **For Levels 9 to 14 and the Angular and Lighthouse specializations:** `cd labs-angular && npm ci` once (Angular, `esbuild` and Lighthouse live there, so the Node-only labs stay light). Exercises that need a real browser (L10-03, L10-08, L14-03 and the Lighthouse track) also need Chrome or Chromium on the PATH, or `CHROME_BIN` set.
 - `npm install`, then `npm run typecheck` to check that everything compiles.
 - **Leave the `solutions/` folders closed** until you've passed an exercise, they're the answer key. (`tsconfig.solutions.json` keeps them out of your editor's default project.)
 
@@ -93,5 +94,6 @@ Some terms below (GC, tiering, retained memory) won't mean much yet if you're br
 ```bash
 npm run gate            # every solution must PASS, every exercise must FAIL; also type-checks both project sets
 npm run gate -- L0      # only ids starting with L0
+npm run gate -- S-      # only the specialization tracks
 ```
 See [CONTRIBUTING.md](CONTRIBUTING.md). 
