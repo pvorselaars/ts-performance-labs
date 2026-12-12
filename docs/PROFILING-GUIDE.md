@@ -69,6 +69,13 @@ To check a fix, profile before and after, then run `npm run lab -- diff` (the tw
 
 `--cpu-prof-interval=<µs>` (a plain `node` flag, see `node --help`) changes the sampling interval.
 
+### Heap snapshots (the memory route)
+```bash
+npm run lab -- profile L03-01 --snapshots --seconds 5   # .profiles/Heap.<time>.1-before.heapsnapshot and .2-after.heapsnapshot
+npm run lab -- snapshot-diff                            # what grew between the two newest, by constructor
+```
+`--snapshots` collects garbage, then writes one snapshot after the warm-up and one when the loop ends, so whatever grew in between was kept alive by the workload. Each WebStorm project has a *heap snapshots (15s)* run configuration per exercise that does the same. `snapshot-diff` answers *what* grew (it streams the files, so a snapshot of a leaking program of a gigabyte is fine, though it takes a few seconds). For *why* it is still alive, open the `after` file in Chrome DevTools (Memory) and read the Retainers. A leaking exercise writes big files: keep `--seconds` small, and expect the files to be several times the live size.
+
 ### Chrome DevTools attached to Node
 1. `node --inspect-brk labs/L00-start-here/exercises/L0-01-activity-feed/main.ts --profile --seconds 15`
 2. Open `chrome://inspect`, click **inspect** on the target

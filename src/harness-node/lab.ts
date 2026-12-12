@@ -1,3 +1,4 @@
+import { mkdirSync } from 'node:fs';
 import inspector from 'node:inspector/promises';
 import { monitorEventLoopDelay } from 'node:perf_hooks';
 import v8 from 'node:v8';
@@ -61,6 +62,7 @@ export interface Exercise extends LabSpec {
  * Three modes:
  *   (default)        warm up, measure N runs, print a table, PASS/FAIL against the budgets.
  *   --profile        loop the workload for --seconds (default 15) so a profiler gets plenty of samples.
+ *                    Add --snapshots to write a heap snapshot after the warm-up and one at the end (.profiles/).
  *   --cold [--runs]  no warm-up, no budgets: watch V8 tier up (Ignition interpreter, Sparkplug baseline, TurboFan optimising; Maglev is opt-in in Node 22).
  *
  * Exit codes: 0 = pass, 1 = over budget, 2 = wrong result (behaviour was broken),
@@ -70,7 +72,7 @@ export async function run(ex: Exercise, args: string[]): Promise<number> {
   console.log(`== ${ex.name} ==`);
   warnAboutEnvironment(args);
   if (args.includes('--cold')) return runCold(ex, getInt(args, '--runs', 12));
-  if (args.includes('--profile')) return runProfile(ex, getInt(args, '--seconds', 15));
+  if (args.includes('--profile')) return runProfile(ex, getInt(args, '--seconds', 15), args.includes('--snapshots'));
   return runMeasure(ex);
 }
 
@@ -274,9 +276,20 @@ async function runCold(ex: Exercise, runs: number): Promise<number> {
   return 0;
 }
 
-async function runProfile(ex: Exercise, seconds: number): Promise<number> {
+/** Collect, then write a .heapsnapshot into .profiles/ (a snapshot of a heap with garbage in it shows the garbage too). */
+function writeSnapshot(stamp: string, label: string): void {
+  mkdirSync('.profiles', { recursive: true });
+  gc();
+  const file = join('.profiles', `Heap.${stamp}.${label}.heapsnapshot`);
+  v8.writeHeapSnapshot(file);
+  console.log(`Wrote ${file}`);
+}
+
+async function runProfile(ex: Exercise, seconds: number, snapshots = false): Promise<number> {
   console.log(`Profile mode: looping for ~${seconds}s. Attach/start your profiler now if you haven't.`);
   if (!checkResult(ex, await ex.workload())) return 2;   // one warm-up so JIT noise is out of the way
+  const stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+  if (snapshots) writeSnapshot(stamp, '1-before');
   const end = performance.now() + seconds * 1000;
   let runs = 0;
   while (performance.now() < end) {
@@ -285,6 +298,7 @@ async function runProfile(ex: Exercise, seconds: number): Promise<number> {
     runs++;
   }
   console.log(`Done: ${runs} iterations.`);
+  if (snapshots) writeSnapshot(stamp, '2-after');
   return 0;
 }
 

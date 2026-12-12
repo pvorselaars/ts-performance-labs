@@ -34,6 +34,9 @@ for (const p of findProjects().filter(p => p.kind === 'exercise')) {
   if (profilable) {
     write(`${p.id} profile`, `  <configuration default="false" name="${esc(p.id)} profile (15s)" type="NodeJSConfigurationType" application-parameters="--profile --seconds 15" path-to-js-file="${main}" working-dir="$PROJECT_DIR$" folderName="${folder}">\n    <EXTENSION ID="com.jetbrains.nodejs.run.NodeJSProfilingRunConfigurationExtension">\n      <profiling allow-runtime-heap-snapshot="true" do-profile="true" />\n    </EXTENSION>\n    <method v="2" />\n  </configuration>`);
     count++;
+    // Two heap snapshots (after warm-up, and at the end), no CPU profiling: open them in WebStorm, or compare them with `npm run lab -- snapshot-diff`.
+    write(`${p.id} heap snapshots`, `  <configuration default="false" name="${esc(p.id)} heap snapshots (15s)" type="NodeJSConfigurationType" application-parameters="--profile --seconds 15 --snapshots" path-to-js-file="${main}" working-dir="$PROJECT_DIR$" folderName="${folder}">\n    <method v="2" />\n  </configuration>`);
+    count++;
   }
 }
 
