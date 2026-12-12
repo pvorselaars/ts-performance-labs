@@ -1,0 +1,8 @@
+{
+  "name": "s-lh-boss-product-page",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "measure": "node ../../../../src/lab-cli/cli.ts run"
+  }
+}

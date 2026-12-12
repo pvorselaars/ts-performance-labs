@@ -13,6 +13,7 @@
     "labs/L12-*",
     "labs/L13-*",
     "labs/L14-*",
-    "specializations/angular-*"
+    "specializations/angular-*",
+    "specializations/lighthouse"
   ]
 }

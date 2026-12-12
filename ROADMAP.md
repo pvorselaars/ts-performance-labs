@@ -34,7 +34,7 @@ Books, articles and docs per level: [docs/READING-LIST.md](docs/READING-LIST.md)
 | 13    | Build & delivery                          | esbuild metafile (`--analyze`), bundle-size budgets | 4 | 1 | 🛠️     |
 | 14    | Angular: production capstones             | everything                                        | 3 (one in headless Chrome) | (the whole level) | 🛠️ |
 
-Levels 1–14 are partly built: each level's README lists what exists, and the "What each level is planned to cover" section below still lists what is missing (the Lighthouse and Chrome-trace half of Level 8 waits on tooling this repository doesn't have yet; Level 13 now has the esbuild bundler half that Level 5 was missing; final bosses exist for every level except 14, which is all capstones; Level 10's boss covers its forms exercises only).
+Levels 1–14 are partly built: each level's README lists what exists, and the "What each level is planned to cover" section below still lists what is missing (the Lighthouse half of Level 8 is the [Lighthouse specialization](specializations/README.md), not a Level 8 exercise, and the Chrome-trace half is not built; Level 13 now has the esbuild bundler half that Level 5 was missing; final bosses exist for every level except 14, which is all capstones; Level 10's boss covers its forms exercises only).
 
 *"Profiling skill" names the capability you need, not a specific product, see [docs/PROFILING-GUIDE.md](docs/PROFILING-GUIDE.md) for which tools give you each one.*
 
@@ -58,7 +58,7 @@ These are the ideas behind the sketches, not promises about specific exercises.
 **How to work through it:** in order, 0 -> 14, once they exist. Each level ends with a **final boss fight**: a disguised combination of that level's defects with no per-defect hints (Levels 7 and 14 *are* boss levels). Each level has a **mastery checkpoint**: something to do *without notes* before moving on.
 
 ## Specializations
-Optional side tracks that branch off the core levels, so the core stays at fifteen. Each track has its own prerequisite level(s) and boss fight, and none is needed to finish Levels 0–14. Layout: `specializations/<track>/{exercises,solutions}`; the [index](specializations/README.md) lists what is built. Status: 💡 idea, 🛠️ first exercise built.
+Optional side tracks that branch off the core levels, so the core stays at fifteen. Each track has its own prerequisite level(s) and boss fight, and none is needed to finish Levels 0–14. Layout: `specializations/<track>/{exercises,solutions}`; the [index](specializations/README.md) lists what is built. Status: 💡 idea, 🛠️ exercises built (the Lighthouse track has a boss too).
 
 ### Runtime & systems
 | Track                          | Prerequisite | Topics                                                                 | Status |
@@ -75,6 +75,7 @@ Optional side tracks that branch off the core levels, so the core stays at fifte
 | Track                            | Prerequisite | Topics                                                                 | Status |
 |-----------------------------------|--------------|-------------------------------------------------------------------------|--------|
 | Signals & reactivity migration    | L9, L11      | zone.js vs zoneless, `computed`/`effect` overhead, OnPush pitfalls, signal-based inputs/queries | 🛠️ |
+| Lighthouse & web vitals           | L8, L10      | Lighthouse insights read as budgets: render-blocking resources, image bytes, unused JavaScript, layout shift | 🛠️ |
 | SSR & hydration                   | L10, L13     | Angular Universal, hydration mismatches, `TransferState`, incremental/deferred hydration | 💡 |
 | Micro frontends & module federation | L13        | Native Federation, lazy-loaded remotes, duplicate shared deps, cross-remote bundle budgets | 💡 |
 | PWA & offline caching              | L12, L13     | service worker cache strategies, stale-while-revalidate, background sync, update-available storms | 💡 |

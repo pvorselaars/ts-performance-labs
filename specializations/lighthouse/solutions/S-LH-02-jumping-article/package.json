@@ -1,0 +1,8 @@
+{
+  "name": "s-lh-02-jumping-article",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "measure": "node ../../../../src/lab-cli/cli.ts run"
+  }
+}
