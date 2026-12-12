@@ -1,6 +1,6 @@
 // boot.ts must come first: it loads the JIT compiler, which @angular/common and @angular/forms need when imported.
 import { withApp } from '../../../../labs-angular/src/boot.ts';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidationErrors, ValidatorFn } from '@angular/forms';
 import { createRng, hash32 } from '../../../../src/harness-node/lab.ts';
 
@@ -31,7 +31,6 @@ const Fields = ['name', 'email', 'phone', 'password', 'confirm', 'company', 'vat
 @Component({
   selector: 'app-signup',
   imports: [ReactiveFormsModule],
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <form [formGroup]="form">
       @for (f of fields; track f) { <label>{{ f }} <input [formControlName]="f" /> <span class="err">{{ errorOf(f) }}</span></label> }

@@ -1,7 +1,7 @@
 // boot.ts must come first: it loads the JIT compiler, which @angular/common needs when it is imported.
 import { withApp } from '../../../../labs-angular/src/boot.ts';
 import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { BehaviorSubject, combineLatest, debounceTime, distinctUntilChanged, map, Observable, Subject, switchMap, timer } from 'rxjs';
 import { createRng, hash32 } from '../../../../src/harness-node/lab.ts';
 
@@ -70,7 +70,6 @@ function formatPanel(netCents: number, vatCents: number, rate: number): string {
 @Component({
   selector: 'app-desk',
   imports: [AsyncPipe],
-  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="search">
       <ul>@for (r of results; track r) { <li>{{ r }}</li> }</ul>
