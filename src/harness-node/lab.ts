@@ -116,6 +116,14 @@ async function runMeasure(ex: Exercise): Promise<number> {
   const warmupRuns = ex.warmupRuns ?? 2, measuredRuns = ex.measuredRuns ?? 5, timed = ex.timedWarmup ?? true;
   const budgets = ex.maxMetrics ?? {};
   const has = (name: string) => budgets[name] !== undefined;
+  // A wrong checksum does not stop the run: the measurements are still printed (they tell you what the broken code costs),
+  // and the run fails with exit code 2 at the end.
+  let wrongResult = false;
+  const noteResult = (result: number): void => {
+    if (wrongResult || result === ex.expectedChecksum) return;
+    wrongResult = true;
+    console.log(`WRONG RESULT: checksum ${result}, expected ${ex.expectedChecksum}. A 'fast' answer that is wrong doesn't count. Measuring on anyway: the numbers below are for code that gives a different answer.`);
+  };
 
   // Warm up by *time* as well as by count: V8 promotes hot functions to optimised code on a background thread, so a
   // couple of quick runs would leave a correct, fast fix still running slow tier-0 code in the measured runs.
@@ -126,7 +134,7 @@ async function runMeasure(ex: Exercise): Promise<number> {
     const t0 = performance.now();
     const result = await ex.workload();
     if (i === 0) firstMs = performance.now() - t0;
-    if (!checkResult(ex, result)) return 2;
+    noteResult(result);
     if (i + 1 >= warmupRuns && (!timed || performance.now() - warmStart >= MinWarmupMs)) break;
   }
 
@@ -164,7 +172,7 @@ async function runMeasure(ex: Exercise): Promise<number> {
     if (loopMonitor) await new Promise(r => setTimeout(r, 3));
     loopMonitor?.disable();
     if (loopMonitor) loopDelays.push(loopMonitor.max / 1e6);
-    if (!checkResult(ex, result)) return 2;
+    noteResult(result);
     for (const [k, v] of Object.entries(ex.counts?.() ?? {})) worstCounts[k] = Math.max(worstCounts[k] ?? 0, v);
     times.push(ms);
     console.log(`${String(i).padStart(4)} ${ms.toFixed(1).padStart(10)}`);
@@ -201,9 +209,10 @@ async function runMeasure(ex: Exercise): Promise<number> {
     const value = worstCounts[name];
     if (value === undefined) { console.log(`!! The workload module's counts() did not report "${name}".`); return 2; }
     const pass = value <= budget; ok &&= pass;
-    print(name, value, budget, 'n', pass, 0, 'exact count, not scaled');
+    print(name, value, budget, 'n', pass, 0);
   }
 
+  if (wrongResult) { console.log(`\nRESULT: WRONG RESULT - the checksum did not match, so the table above does not count${ok ? '' : ' (and it is over budget as well)'}.`); return 2; }
   if (!ok) { console.log('\nRESULT: over budget - keep profiling.'); return 1; }
   if (skipTime) { console.log('\nRESULT: INCONCLUSIVE - everything else passed, but the time budget could not be checked on this noisy machine.'); return 3; }
   console.log(Object.keys(budgets).length === 0 ? '\nRESULT: PASS (nothing gated: an exploration exercise)' : '\nRESULT: PASS');
