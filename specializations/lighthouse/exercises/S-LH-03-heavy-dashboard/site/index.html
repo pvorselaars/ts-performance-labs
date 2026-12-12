@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Depot Ops Dashboard</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #f4f6f8; color: #1d2630; }
+    header, main { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .tile { background: #fff; border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+    .tile b { font-size: 28px; display: block; }
+  </style>
+</head>
+<body>
+  <header><h1>Depot Ops Dashboard</h1></header>
+  <main>
+    <div class="tile">Parcels sorted today <b id="sorted"></b></div>
+    <div class="tile">Late trucks <b id="late"></b></div>
+    <div class="tile">Last update <b id="when"></b></div>
+  </main>
+  <script src="/gen/lib/charts-220.js"></script>
+  <script src="/gen/lib/dates-90.js"></script>
+  <script src="/gen/lib/lodashish-140.js"></script>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

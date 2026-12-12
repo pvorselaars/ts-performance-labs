@@ -10,5 +10,5 @@ dist/
 *.heapprofile
 *.heapsnapshot
 *.nettrace
-site/
+/site/
 .venv-docs/

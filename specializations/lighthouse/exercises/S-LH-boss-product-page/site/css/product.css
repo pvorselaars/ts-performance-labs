@@ -1,0 +1,6 @@
+header, main, footer { max-width: 720px; margin: 0 auto; padding: 16px; }
+main { display: block; }
+.gallery { width: 240px; }
+.thumbs { display: flex; gap: 6px; margin-top: 6px; }
+.thumbs img { width: 76px; }
+.info { flex: 1; }

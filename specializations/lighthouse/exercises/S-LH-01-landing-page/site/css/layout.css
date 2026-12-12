@@ -1,0 +1,4 @@
+header, main, footer { max-width: 720px; margin: 0 auto; padding: 16px; }
+.hero { margin: 0 auto; }
+.cards { display: flex; gap: 16px; }
+.cards article { flex: 1; }

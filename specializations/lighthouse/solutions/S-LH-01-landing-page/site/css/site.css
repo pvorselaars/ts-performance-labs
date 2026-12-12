@@ -1,0 +1,11 @@
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
+img { display: block; }
+header, main, footer { max-width: 720px; margin: 0 auto; padding: 16px; }
+.hero { margin: 0 auto; }
+.cards { display: flex; gap: 16px; }
+.cards article { flex: 1; }
+body { background: #faf6f0; color: #2b2118; }
+h1, h2 { color: #5a3a1e; }
+.tag { color: #8a6a4a; }
+footer { color: #8a6a4a; font-size: 14px; }

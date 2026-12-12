@@ -1,0 +1,14 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
+img { display: block; max-width: 100%; height: auto; }
+header, main, footer { max-width: 720px; margin: 0 auto; padding: 16px; }
+main { display: block; }
+.gallery { width: 240px; }
+.thumbs { display: flex; gap: 6px; margin-top: 6px; }
+.thumbs img { width: 76px; }
+.info { flex: 1; }
+body { background: #fbf9f6; color: #26211c; }
+h1, h2 { color: #4a3b2a; }
+.price { font-size: 24px; font-weight: 600; }
+#notice { background: #e8f0e3; padding: 40px 16px; text-align: center; position: fixed; left: 0; right: 0; bottom: 0; }
+footer { color: #7a6f63; }
