@@ -1,5 +1,6 @@
 import { join, resolve } from 'node:path';
-import { findProjects, hotLines, newestCpuProfile, repoRoot, resolveProject, runProject, runScript, type Project } from './lib.ts';
+import { findProjects, newestCpuProfile, newestCpuProfiles, repoRoot, resolveProject, runProject, runScript, type Project } from './lib.ts';
+import { diff, hotLines, report } from './profile-analysis.ts';
 
 const usage = `Usage: npm run lab -- <command> <id> [options]
 
@@ -7,6 +8,8 @@ const usage = `Usage: npm run lab -- <command> <id> [options]
   profile <id>   loop for --seconds (default 15) so a profiler gets plenty of samples
   cold <id>      no warm-up, no budgets: watch V8 tier up
   lines [file]   the hottest source lines in a .cpuprofile (default: the newest one in .profiles/), with hit counts
+  report [file]  hottest functions (self and total time) and lines, as path:line:col links WebStorm opens on click
+  diff [a] [b]   compare two .cpuprofiles by function (default: the two newest, older one as A = before)
   list           every exercise (and solution, with --solution)
   calibrate      this machine's factor: how many ms here one "reference ms" (the unit of time budgets) takes
 
@@ -18,7 +21,7 @@ Options:
   --cpu-prof     write a .cpuprofile into .profiles/ (open it in Chrome DevTools > Performance, the Firefox Profiler, or speedscope; they show time per function; use the 'lines' command for lines)
   --heap-prof    write a .heapprofile into .profiles/ (sampling allocation profile)
   --no-pin       don't pin to isolated cores (Linux and Windows; same as PERFLAB_PIN=0)
-  --top N        how many lines the 'lines' command prints (default 10)
+  --top N        how many rows 'report', 'diff' and 'lines' print (default 10)
   --seconds N, --runs N   passed through to the harness
   --analyze      build exercises (Lab 13): print what the initial download is made of
   --page         browser exercises (L10-03): also write the page to .lab/browser/ and print its file:// URL`;
@@ -50,12 +53,20 @@ function nodeFlags(): string[] {
 }
 
 try {
-  if (cmd === 'lines') {
+  if (cmd === 'lines' || cmd === 'report' || cmd === 'diff') {
     const ti = rest.indexOf('--top');
     const top = ti >= 0 ? Number(rest[ti + 1]) || 10 : 10;
-    const file = rest.find((a, i) => !a.startsWith('--') && rest[i - 1] !== '--top') ?? newestCpuProfile();
-    if (!file) throw new Error('No .cpuprofile found. Make one with: npm run lab -- profile <id> --cpu-prof');
-    console.log(hotLines(file, top).join('\n'));
+    const files = rest.filter((a, i) => !a.startsWith('--') && rest[i - 1] !== '--top');
+    const none = 'No .cpuprofile found. Make one with: npm run lab -- profile <id> --cpu-prof';
+    if (cmd === 'diff') {
+      const [a, b] = files.length >= 2 ? files : newestCpuProfiles().slice(0, 2).reverse();
+      if (!a || !b || files.length === 1) throw new Error(files.length === 1 ? 'diff needs two profiles: diff <before> <after>' : 'diff needs two .cpuprofiles in .profiles/. Make them with: npm run lab -- profile <id> --cpu-prof');
+      console.log(diff(a, b, top).join('\n'));
+    } else {
+      const file = files[0] ?? newestCpuProfile();
+      if (!file) throw new Error(none);
+      console.log((cmd === 'report' ? report : hotLines)(file, top).join('\n'));
+    }
   } else if (cmd === 'calibrate') {
     process.exitCode = runScript(join(repoRoot, 'src', 'harness-node', 'calibrate.ts'), { pin: !flags.has('--no-pin') });
   } else if (cmd === 'list') {

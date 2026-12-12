@@ -63,6 +63,10 @@ npm run lab -- profile L0-01 --heap-prof         # writes .profiles/Heap.*.heapp
 Open a `.cpuprofile` in Chrome DevTools (Performance panel -> *Load profile*; the Performance panel imports these files since Chrome 124 [[21]](READING-LIST.md#ref21)), in the [Firefox Profiler](https://profiler.firefox.com) (load the file from disk; the hosted page can't fetch from `localhost`), or drop it on [speedscope](https://www.speedscope.app). Sort by **self time**, find the top frame, then the first frame that is *your* code.
 
 These viewers show time per **function**. For the hot **line**, run `npm run lab -- lines` (newest profile in `.profiles/`, or pass a file; `--top N` sets how many lines). It reads `positionTicks`, the per-line sample counts V8 stores in every node of the raw JSON, and prints each line's share of all samples with the source text. We found no current documentation showing that either browser tool can display those counts for a loaded profile, and neither showed them when we tried.
+`npm run lab -- report` goes one step further: the hottest functions by self and by total time plus the hot lines, with every location printed as `path:line:col`. In WebStorm's Run and Terminal tools those are links, so one click opens the source at that spot. Types are stripped without moving anything, so the positions are the `.ts` ones.
+
+To check a fix, profile before and after, then run `npm run lab -- diff` (the two newest profiles, older one first, or pass two files). It lists the functions whose share of the profile changed most. It compares shares, not milliseconds, so use the harness's run times to confirm the absolute change. An exercise and its solution count as the same place, so you can diff one against the other.
+
 `--cpu-prof-interval=<µs>` (a plain `node` flag, see `node --help`) changes the sampling interval.
 
 ### Chrome DevTools attached to Node

@@ -125,43 +125,13 @@ export function runScript(file: string, o: SpawnOptions = {}): number {
   return r.status ?? 1;
 }
 
-/** The newest .cpuprofile in .profiles/, or undefined if there is none. */
-export function newestCpuProfile(): string | undefined {
+/** The newest files with this extension in .profiles/, newest first. */
+export function newestProfiles(ext: string): string[] {
   const dir = join(repoRoot, '.profiles');
-  if (!existsSync(dir)) return undefined;
-  return readdirSync(dir).filter(f => f.endsWith('.cpuprofile')).map(f => join(dir, f))
-    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs)[0];
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).filter(f => f.endsWith(ext)).map(f => join(dir, f))
+    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
 }
 
-interface CpuProfile { samples: number[]; nodes: { callFrame: { url: string }; positionTicks?: { line: number; ticks: number }[] }[] }
-
-/**
- * The hottest source lines in a .cpuprofile. V8 stores per-line sample counts (`positionTicks`) on every node, but neither
- * Chrome DevTools nor the Firefox Profiler displays them for a loaded profile: they show time per function only.
- */
-export function hotLines(file: string, top: number): string[] {
-  const profile = JSON.parse(readFileSync(file, 'utf8')) as CpuProfile;
-  const total = profile.samples.length;
-  const hits = new Map<string, number>();
-  for (const node of profile.nodes)
-    for (const { line, ticks } of node.positionTicks ?? []) {
-      const key = `${node.callFrame.url}\t${line}`;
-      hits.set(key, (hits.get(key) ?? 0) + ticks);
-    }
-  const sources = new Map<string, string[]>();
-  const lineText = (url: string, line: number): string => {
-    if (!url.startsWith('file://')) return '';
-    if (!sources.has(url)) {
-      try { sources.set(url, readFileSync(fileURLToPath(url), 'utf8').split('\n')); } catch { sources.set(url, []); }
-    }
-    return (sources.get(url)![line - 1] ?? '').trim();
-  };
-  const out = [`${total} samples in ${file}`];
-  for (const [key, ticks] of [...hits].sort((a, b) => b[1] - a[1]).slice(0, top)) {
-    const [url, line] = key.split('\t') as [string, string];
-    const where = `${url.split('/').slice(-1)[0]}:${line}`;
-    out.push(`${(ticks / total * 100).toFixed(1).padStart(5)}%  ${String(ticks).padStart(6)}  ${where.padEnd(24)} ${lineText(url, Number(line))}`);
-  }
-  return out;
-}
-
+export const newestCpuProfiles = (): string[] => newestProfiles('.cpuprofile');
+export const newestCpuProfile = (): string | undefined => newestCpuProfiles()[0];
